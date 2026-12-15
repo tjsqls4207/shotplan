@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선빈 선생님과 함께 그리는 촬영 부감도!</title>
+<style>
+:root{--bg:#f4f6f9;--line:#dde2e8;--text:#1f2933;--sub:#5f6b7a;--accent:#2f6fed;--soft:#e8f0ff;--danger:#e5484d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;word-break:keep-all;overflow-wrap:break-word;color:var(--text);background:var(--bg);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover:not(:disabled){background:#eef2f7}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on:hover:not(:disabled),button.primary:hover:not(:disabled){background:#2459c9}
+button.danger{color:var(--danger);border-color:#f2c5c7}
+button:disabled{opacity:.35;cursor:default}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;margin-right:6px}
+.info label{display:flex;align-items:center;gap:6px;color:var(--sub)}
+.info input{width:120px;color:var(--text)}
+.info input.short{width:70px}
+#saved{margin-left:auto;margin-right:4px;font-size:15px;color:#30a46c}
+.sep{width:1px;height:32px;background:var(--line);margin:0 2px}
+main{flex:1;display:grid;grid-template-columns:var(--lw) 1fr var(--rw);min-height:0;--lw:200px;--rw:310px}
+#palette{background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:8px 10px 16px}
+#palette h4{margin:12px 2px 6px;font-size:16px;color:var(--sub)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pitem{flex-direction:column;gap:0;min-height:62px;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pgrid.g3{grid-template-columns:repeat(3,1fr)}
+.pitem.wide{grid-column:span 2;flex-direction:row;gap:8px;min-height:50px;white-space:normal;word-break:keep-all;line-height:1.25;text-align:center}
+.pitem.wide.col{flex-direction:column;gap:0;min-height:62px}
+.pitem .ic{font-size:24px;line-height:1.2}
+.pgrid.g3 .pitem.wide{grid-column:span 3}
+.foldbar{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:var(--sub)}
+#palette .foldbar{margin:0 0 2px}
+#side .foldbar{padding:8px 10px 0 8px;justify-content:flex-start}
+.foldbtn{min-width:44px;padding:0;font-size:18px}
+body.foldL main{--lw:56px}
+body.foldR main{--rw:56px}
+body.foldL #palette>:not(.foldbar){display:none}
+body.foldL #palette{padding:8px 5px}
+body.foldL #palette .foldbar>span,body.foldR #side .foldbar>span{display:none}
+body.foldR #panel{display:none}
+body.foldR #side .foldbar{padding:8px 5px}
+body.foldB footer{height:auto}
+body.foldB .swrap{display:none}
+body.foldB #toast{bottom:80px}
+#bFoldB{flex-shrink:0}
+.field textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;resize:vertical;background:#fff}
+.field textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.okbox{background:#ecfbf1;border:1px solid #b7e4c7;color:#1b7a43;border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.5}
+#center{position:relative;min-width:0;min-height:0}
+#stageWrap{position:absolute;inset:0;overflow:auto;background:#e6eaf0}
+#stage{display:block;margin:20px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.1);touch-action:none;user-select:none;-webkit-user-select:none}
+#banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:#1f2933;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:92%}
+#banner button{color:var(--text)}
+#banner button.primary{color:#fff}
+#side{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+#panel{flex:1;overflow-y:auto;padding:14px 14px 24px}
+#panel h3{margin:2px 0 12px;font-size:19px}
+.field{margin-bottom:16px}
+.field .t{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.field .t .val{color:var(--accent)}
+.field input[type=text],.field select{width:100%}
+input[type=range]{min-height:44px;padding:0;border:none;accent-color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.opts.g2{display:grid;grid-template-columns:repeat(2,1fr)}
+.opt{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;line-height:1.35;min-height:44px}
+.opt:hover{border-color:#a9c0f5}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.opt small{display:block;color:var(--sub);font-size:15px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.sel{box-shadow:0 0 0 3px var(--accent)}
+.ctbar{height:14px;border-radius:7px;border:1px solid var(--line)}
+.ctends{display:flex;justify-content:space-between;color:var(--sub);font-size:15px;margin-top:2px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.chip{justify-content:flex-start;gap:8px;padding:4px 10px;font-size:15px;line-height:1.3;text-align:left;white-space:normal}
+.chip.sel{border-color:var(--accent);background:var(--soft)}
+.chip .dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.2)}
+.pick{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--sub)}
+.pick input[type=color]{width:56px;height:44px;padding:2px;cursor:pointer}
+.hint{color:var(--sub);line-height:1.55;margin:0 0 12px}
+.warnbox{background:#fff1f1;border:1px solid #f5c2c4;color:#b4232a;border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.5}
+.tipbox{background:#f6f8fb;border-radius:10px;padding:10px 12px;line-height:1.7;color:var(--sub)}
+footer{height:240px;flex-shrink:0;background:#fff;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.shead{display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--line)}
+#sceneTabs{display:flex;gap:6px;overflow-x:auto;flex:1;align-items:center;padding:2px 0}
+.tab{flex-shrink:0}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab .cnt{font-size:14px;opacity:.75}
+.tab.on .cnt{opacity:1}
+#bAddScene{flex-shrink:0}
+.shead b{font-size:17px}
+.shead span{color:var(--sub);font-size:15px}
+.swrap{overflow:auto;flex:1}
+table{border-collapse:collapse;width:100%;min-width:1150px}
+th{position:sticky;top:0;background:#f6f8fb;text-align:left;font-size:15px;color:var(--sub);padding:6px 8px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:4px 8px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+td select,td input{width:100%}
+tr.sel td{background:var(--soft)}
+tr.over td{box-shadow:inset 0 3px 0 var(--accent)}
+tr.dragging{opacity:.4}
+.ord{white-space:nowrap}
+.ord .num{display:inline-block;min-width:40px;text-align:center;font-weight:800;font-size:18px}
+.grip{cursor:grab;font-size:22px;color:#9aa5b1;padding:0 4px}
+.ord button{min-width:40px;padding:0}
+.camcell{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.camcell select{width:auto}
+td.empty{text-align:center;color:var(--sub);padding:28px}
+#ghost{position:fixed;pointer-events:none;font-size:40px;transform:translate(-50%,-50%);z-index:1000;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+#toast{position:fixed;left:50%;bottom:260px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;z-index:900;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+#toast.warn{background:#c62a2f}
+#tourSpot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,23,42,.55);pointer-events:none;z-index:1100;display:none;transition:all .25s}
+#tourBox{position:fixed;z-index:1101;background:#fff;border-radius:14px;padding:16px 18px;width:340px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;line-height:1.6}
+#tourBox h4{margin:0 0 6px;font-size:18px}
+#tourBox .row{justify-content:flex-end;margin-top:12px}
+#printArea{display:none}
+#bSubmit{background:#12a594;border-color:#12a594;color:#fff;font-weight:700}
+#bSubmit:hover:not(:disabled){background:#0e8a7b}
+#subWrap{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1200;display:none;align-items:center;justify-content:center;padding:16px}
+#subWrap.show{display:flex}
+#subBox{background:#fff;border-radius:16px;width:460px;max-width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.3);line-height:1.5}
+#subBox h3{margin:0 0 14px;font-size:20px}
+#subBox .field input,#subBox .field select{width:100%}
+#subBox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subsum{background:#f6f8fb;border-radius:10px;padding:10px 12px;line-height:1.7;margin-bottom:12px}
+.subsum .w{color:#b4232a}
+.suberr{color:#b4232a;font-weight:700;margin:0 0 10px;min-height:0}
+.subbig{font-size:44px;text-align:center;margin:6px 0}
+.subcenter{text-align:center}
+#subBox .row.end{justify-content:flex-end;margin-top:8px}
+@media (max-width:1150px){main{--lw:165px;--rw:270px}.info input{width:110px}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  body>*{display:none!important}
+  #printArea{display:block!important}
+  #printArea .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #333;padding-bottom:4px;margin-bottom:4mm}
+  #printArea h1{font-size:16pt;margin:0}
+  #printArea .meta{font-size:10pt}
+  #printArea svg{display:block;margin:0 auto;height:105mm;width:auto;max-width:100%;border:1px solid #999}
+  #printArea table{min-width:0;margin-top:4mm;font-size:9.5pt}
+  #printArea th,#printArea td{border:1px solid #999;padding:3px 5px;color:#000}
+  #printArea th{position:static;background:#eee}
+  #printArea .pg{break-after:page;page-break-after:always}
+  #printArea .pg:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="row info">
+    <span class="brand">🎬 선빈 선생님과 함께 그리는 촬영 부감도!</span>
+    <label>작품명 <input data-info="title" placeholder="예: 우리 반 이야기" maxlength="30"></label>
+    <label>씬 번호 <input class="short" data-sinfo="scene" placeholder="1" maxlength="6"></label>
+    <label>장소 <input data-sinfo="place" placeholder="예: 교실" maxlength="20"></label>
+    <label>작성자 <input data-info="author" placeholder="학번 이름" maxlength="20"></label>
+    <span id="saved">✔ 자동 저장됨</span>
+    <button id="bSubmit" title="완성한 부감도를 선생님께 제출해요">📤 제출하기</button>
+    <button id="bHelp" title="사용법 다시 보기">❓ 사용법</button>
+  </div>
+  <div class="row">
+    <button id="bUndo" title="되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
+    <button id="bRedo" title="다시하기 (Ctrl+Y)">↪ 다시하기</button>
+    <span class="sep"></span>
+    <button id="bZoomOut" title="작게 보기">➖</button>
+    <button id="bFit" title="화면 크기에 맞추기">🔲 맞춤</button>
+    <button id="bZoomIn" title="크게 보기">➕</button>
+    <button id="bSnap" title="격자에 딱딱 맞춰서 놓기 (켜기/끄기)">🧲 격자 맞춤</button>
+    <button id="bMulti" title="여러 개를 함께 고르기 (태블릿용 · PC는 Shift+클릭)">☑ 여러 개 선택</button>
+    <button id="bPlay" class="primary" title="동선을 따라 3초 동안 움직여 보기">▶ 재생</button>
+    <select id="bExample" title="예시 장면 불러오기" style="width:105px">
+      <option value="">📂 예시</option>
+      <option value="classroom">교실 2인 대화 장면</option>
+      <option value="hallway">복도 걷는 장면</option>
+    </select>
+    <button id="bNew" title="빈 작업판으로 새로 시작">📄 새로</button>
+    <button id="bSave" title="과제 제출용 파일로 저장">💾 파일 저장</button>
+    <button id="bLoad" title="저장한 파일 불러오기">📁 불러오기</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <button id="bPng" title="부감도를 그림 파일(PNG)로 저장">🖼 이미지</button>
+    <button id="bPrint" title="씬마다 A4 가로 1장씩 인쇄">🖨 인쇄</button>
+  </div>
+</header>
+
+<main>
+  <aside id="palette">
+    <div class="foldbar"><span>🧰 도구 상자</span><button class="foldbtn" data-fold="L" title="도구 상자 접기/펼치기">◀</button></div>
+    <h4>⭐ 촬영 요소</h4>
+    <div class="pgrid g3">
+      <button class="pitem" data-add="person"><span class="ic">🧍</span>인물</button>
+      <button class="pitem" data-add="camera"><span class="ic">🎥</span>카메라</button>
+      <button class="pitem" data-add="light" data-kind="led"><span class="ic">💡</span>조명</button>
+      <button class="pitem wide" data-add="note" title="작업판에 말풍선 메모 붙이기"><span class="ic">💬</span>말풍선 메모</button>
+    </div>
+    <h4>🎛 빛 조절 장비</h4>
+    <div class="pgrid">
+      <button class="pitem" data-add="mod" data-kind="gobo"><span class="ic">⬛</span>고보</button>
+      <button class="pitem" data-add="mod" data-kind="diff"><span class="ic">⬜</span>디퓨전</button>
+      <button class="pitem" data-add="mod" data-kind="refl"><span class="ic">🪞</span>반사판</button>
+      <button class="pitem" data-add="mod" data-kind="gel"><span class="ic">🟥</span>컬러 필름</button>
+    </div>
+    <h4>🏠 공간</h4>
+    <div class="pgrid">
+      <button class="pitem wide" data-add="wall" title="눌러서 벽 그리기 시작/끝"><span class="ic">🧱</span>벽 그리기</button>
+      <button class="pitem" data-add="door"><span class="ic">🚪</span>문</button>
+      <button class="pitem" data-add="window"><span class="ic">🪟</span>창문</button>
+    </div>
+    <h4>🪑 가구·소품</h4>
+    <div class="pgrid">
+      <button class="pitem" data-add="prop" data-kind="desk"><span class="ic">🟫</span>책상</button>
+      <button class="pitem" data-add="prop" data-kind="chair"><span class="ic">🪑</span>의자</button>
+      <button class="pitem" data-add="prop" data-kind="sofa"><span class="ic">🛋️</span>소파</button>
+      <button class="pitem" data-add="prop" data-kind="bed"><span class="ic">🛏️</span>침대</button>
+      <button class="pitem" data-add="prop" data-kind="locker"><span class="ic">🗄️</span>사물함</button>
+      <button class="pitem" data-add="prop" data-kind="lectern"><span class="ic">📚</span>교탁</button>
+      <button class="pitem wide col" data-add="prop" data-kind="custom" title="모양과 색을 직접 골라 소품 만들기"><span class="ic">🔷</span>기타 (직접 만들기)</button>
+    </div>
+    <p class="hint" style="margin-top:12px">끌어다 놓거나, 한 번 누르면 가운데에 놓여요.</p>
+  </aside>
+
+  <section id="center">
+    <div id="banner"></div>
+    <div id="stageWrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  </section>
+
+  <aside id="side"><div class="foldbar"><button class="foldbtn" data-fold="R" title="설정창 접기/펼치기">▶</button><span>⚙ 설정</span></div><div id="panel"></div></aside>
+</main>
+
+<footer id="shots">
+  <div class="shead"><b>📋 샷 리스트</b><div id="sceneTabs"></div><button id="bAddScene" class="primary" title="새 씬을 만들어 작업판과 샷 리스트를 새로 시작해요">＋ 새 씬</button><button id="bDelScene" class="danger" title="지금 보고 있는 씬을 지워요">🗑 씬 삭제</button><button id="bFoldB" class="foldbtn" title="샷 리스트 접기/펼치기">▼</button></div>
+  <div class="swrap">
+    <table>
+      <thead><tr><th style="width:160px" title="⠿를 끌거나 ▲▼로 촬영 순서를 바꿔요">컷 번호</th><th style="width:330px">카메라 · 기종 · 렌즈</th><th>샷 크기</th><th>앵글</th><th>무빙</th><th>촬영 대상</th><th>메모</th></tr></thead>
+      <tbody id="shotBody"></tbody>
+    </table>
+  </div>
+</footer>
+
+<div id="ghost"></div><div id="toast"></div><div id="tourSpot"></div><div id="tourBox"></div><div id="printArea"></div>
+<div id="subWrap"><div id="subBox" role="dialog" aria-modal="true"></div></div>
+
+<script src="config.js"></script>
+
+<script>
+/* ================= 기본 데이터 ================= */
+const $ = q => document.querySelector(q);
+const KEY = 'shotplan-v1';
+const LENS = {
+  wide:   {label:'넓게', sub:'광각 24mm', fov:74, len:3},
+  normal: {label:'보통', sub:'표준 50mm', fov:40, len:4.5},
+  tele:   {label:'좁게', sub:'망원 85mm', fov:24, len:6}
+};
+const SIZES = [
+  ['풀샷','온몸','머리부터 발끝까지 온몸이 다 보여요'],
+  ['니샷','무릎 위','무릎 위까지 보여요'],
+  ['웨이스트샷','허리 위','허리 위까지 보여요'],
+  ['바스트샷','가슴 위','가슴 위까지 보여요'],
+  ['클로즈업','얼굴','얼굴이 화면을 가득 채워요']
+];
+const ANGLES = [
+  ['아이레벨','눈높이','인물 눈높이에서 찍어요 (가장 자연스러워요)'],
+  ['하이앵글','내려다보기','위에서 내려다보며 찍어요 (작고 약해 보여요)'],
+  ['로우앵글','올려다보기','아래에서 올려다보며 찍어요 (크고 강해 보여요)']
+];
+const MOVES = [
+  ['고정','움직임 없음','카메라가 움직이지 않아요'],
+  ['팬','좌우 돌리기','제자리에서 고개를 좌우로 돌려요'],
+  ['틸트','위아래 돌리기','제자리에서 고개를 위아래로 돌려요'],
+  ['트래킹','따라가며 촬영','카메라가 직접 이동하며 따라가요 (동선을 그려 주세요)'],
+  ['달리','앞뒤로 이동','레일 위에서 카메라가 인물 쪽으로 다가가거나(인) 멀어져요(아웃)'],
+  ['줌','당기기·밀기','카메라는 그대로, 렌즈로 크게/작게 만들어요']
+];
+const PCOLORS = ['#e5484d','#3e63dd','#30a46c','#f76b15','#8e4ec6','#12a594','#d6409f','#6f6e77'];
+const PROPS = {
+  desk:{n:'책상',w:1.2,h:0.6,fill:'#e3c79e'}, chair:{n:'의자',w:0.5,h:0.5,fill:'#cfa772'},
+  sofa:{n:'소파',w:2,h:0.9,fill:'#a9bfe3'}, bed:{n:'침대',w:2,h:1.4,fill:'#dbe3ee'},
+  locker:{n:'사물함',w:0.9,h:0.5,fill:'#b2bcc8'}, lectern:{n:'교탁',w:1.0,h:0.6,fill:'#c08f5e'},
+  custom:{n:'기타',w:1,h:1,fill:'#9aa5b1'}
+};
+const CAMS = {
+  'Canon 90D':{s:'90D', d:'DSLR 카메라 · 렌즈를 바꿔 낄 수 있어요'},
+  'Sony A7':{s:'A7', d:'미러리스 카메라 · 어두운 곳에서도 잘 찍혀요'},
+  '캠코더':{s:'캠코더', d:'영상 전용 · 손잡이가 있어 오래 찍기 편해요'},
+  '스마트폰':{s:'폰', d:'가볍고 작아서 좁은 곳·움직이며 찍기 좋아요'}
+};
+const LIGHTS = {
+  led:{n:'LED', d:'판 모양 조명 · 넓고 고르게 비춰요', fov:70, len:2},
+  amaran:{n:'Amaran', d:'밝은 COB 조명 · 소프트박스를 달면 부드러워져요', fov:50, len:2.6},
+  tube:{n:'파보튜브', d:'막대 모양 RGB 조명 · 색을 바꿔 배경·분위기를 연출해요', fov:100, len:1.4}
+};
+// 색온도 범위(K): LED·Amaran 2700~6500K, 파보튜브 2700~7500K
+const CT_RANGE = {led:[2700,6500], amaran:[2700,6500], tube:[2700,7500]};
+// 작업판에 보여 줄 색 (알아보기 쉽게 실제보다 진하게)
+const CT_STOPS = [[2700,'#ff8c1a'],[3200,'#ffa53d'],[4000,'#ffc977'],[5000,'#ffe4a8'],[5600,'#fff1cc'],[6500,'#d3e5ff'],[7500,'#a9caff']];
+const CT_PRESETS = [[2700,'촛불·노을'],[3200,'실내 전구'],[5600,'햇빛(주광)'],[6500,'흐린 날']];
+const RGB_SWATCHES = [['#ff3b30','빨강'],['#ff9500','주황'],['#ffd60a','노랑'],['#34c759','초록'],['#00c7be','청록'],['#0a84ff','파랑'],['#af52de','보라'],['#ff2d92','분홍']];
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const rgb2hex = a => '#' + a.map(v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mixHex = (a, b, t) => { const x = hex2rgb(a), y = hex2rgb(b); return rgb2hex(x.map((v,i) => v + (y[i]-v)*t)); };
+function ctColor(k){
+  if(k <= CT_STOPS[0][0]) return CT_STOPS[0][1];
+  for(let i=1;i<CT_STOPS.length;i++){ const [k1,c1] = CT_STOPS[i-1], [k2,c2] = CT_STOPS[i];
+    if(k <= k2) return mixHex(c1, c2, (k-k1)/(k2-k1)); }
+  return CT_STOPS[CT_STOPS.length-1][1];
+}
+function ctGradient(min, max){
+  const pts = CT_STOPS.filter(([k]) => k > min && k < max).map(([k,c]) => `${c} ${((k-min)/(max-min)*100).toFixed(1)}%`);
+  return `linear-gradient(90deg, ${ctColor(min)} 0%, ${pts.join(', ')}${pts.length?', ':''}${ctColor(max)} 100%)`;
+}
+const lightMode = it => it.kind==='tube' ? (it.cmode || 'rgb') : 'cct';
+function lightTemp(it){ const [a,b] = CT_RANGE[it.kind] || CT_RANGE.led; return clamp(+it.temp || 5600, a, b); }
+function lightColor(it){ return lightMode(it)==='rgb' ? (/^#[0-9a-f]{6}$/i.test(it.color||'') ? it.color : '#0a84ff') : ctColor(lightTemp(it)); }
+function lightTag(it){ if(lightMode(it)!=='rgb') return lightTemp(it) + 'K'; const sw = RGB_SWATCHES.find(([c]) => c.toLowerCase()===lightColor(it).toLowerCase()); return 'RGB ' + (sw ? sw[1] : lightColor(it).toUpperCase()); }
+const LIGHT_HELP = `<b>💡 조명 역할 알아보기 (3점 조명)</b>
+<svg viewBox="0 0 220 165" width="100%" style="display:block;margin:8px 0" role="img" aria-label="3점 조명 배치 예시">
+  <g stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"><line x1="56" y1="112" x2="98" y2="80"/><line x1="164" y1="112" x2="122" y2="80"/><line x1="110" y1="32" x2="110" y2="56"/></g>
+  <circle cx="110" cy="70" r="15" fill="#e5484d"/><text x="110" y="74" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">인물</text>
+  <rect x="97" y="122" width="26" height="17" rx="3" fill="#1f2933"/><text x="110" y="156" font-size="12" font-weight="700" fill="#1f2933" text-anchor="middle">카메라</text>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <circle cx="48" cy="118" r="12" fill="#fbbf24"/><text x="48" y="122" fill="#7a3e00">키</text><text x="48" y="146" fill="#b45309">키라이트</text>
+    <circle cx="172" cy="118" r="12" fill="#fde68a"/><text x="172" y="122" fill="#7a3e00">필</text><text x="172" y="146" fill="#b45309">필라이트</text>
+    <circle cx="110" cy="20" r="12" fill="#fbbf24"/><text x="110" y="24" fill="#7a3e00">백</text><text x="160" y="24" fill="#b45309">백라이트</text>
+  </g>
+</svg>
+• <b>키라이트</b> – 인물 앞쪽 비스듬히(약 45°)에서 비추는 <b>가장 밝은</b> 주 조명<br>
+• <b>필라이트</b> – 키 반대쪽에서 그림자를 부드럽게 채우는 <b>약한</b> 조명 (키의 절반 정도)<br>
+• <b>백라이트</b> – 인물 <b>뒤</b>에서 머리·어깨 윤곽을 살려 배경과 떼어 줘요<br>
+🌡 한 장면 안의 조명은 <b>색온도를 같게</b> 맞추는 게 기본이에요. 일부러 다르게 하면 분위기를 만들 수 있어요.<br>
+✏️ 정한 역할은 위 <b>역할 메모</b>에 적어 두세요.`;
+const SHAPES = [['rect','⬛ 사각형'],['tri','🔺 삼각형'],['circle','⚪ 원형']];
+const PROP_COLORS = [['#9aa5b1','회색'],['#c08f5e','갈색'],['#e3c79e','베이지'],['#a9bfe3','하늘'],['#7fc8a9','초록'],['#f2a7a7','분홍'],['#f5d76e','노랑'],['#5b6573','진회색']];
+const NOTE_COLORS = [['#fff3b0','노랑'],['#ffd6e0','분홍'],['#d6ecff','하늘'],['#dff5d0','연두'],['#ffffff','흰색']];
+const MODS = {
+  gobo:{n:'고보', ic:'⬛', d:'검은 판 · 빛의 일부를 가려서 그 뒤쪽에 그림자를 만들어요', w:.8},
+  diff:{n:'디퓨전', ic:'⬜', d:'반투명 천 · 빛을 부드럽게 만들어 그림자 경계가 연해져요', w:1},
+  refl:{n:'반사판', ic:'🪞', d:'빛을 튕겨서 어두운 쪽을 밝혀요 (필라이트 대신 쓰기 좋아요)', w:1},
+  gel:{n:'컬러 필름', ic:'🟥', d:'색 필름 · 조명 앞에 대면 빛 색이 바뀌어요', w:.5}
+};
+const MOD_TIPS = {
+  gobo:'💡 원하지 않는 곳(배경, 카메라 렌즈 등)에 빛이 새지 않게 막을 때 써요.',
+  diff:'💡 그림자 경계가 부드러워지고 빛이 조금 약해져요. 얼굴을 찍을 때 자연스러워요.',
+  refl:'💡 반사판 앞면(화살표 쪽)이 인물을 향하게 돌려 주세요.',
+  gel:''
+};
+const GELS = [['#ff8a3d','CTO 주황'],['#4d8bff','CTB 파랑'],['#ff3b30','빨강'],['#34c759','초록'],['#af52de','보라'],['#ff2d92','분홍']];
+const modW = m => (MODS[m.kind] || MODS.diff).w;
+const DOLLY = [['in','⬆ 달리 인','인물 쪽으로 다가가요'],['out','⬇ 달리 아웃','인물에게서 멀어져요']];
+const NUMF = ['rot','temp','dollyDist','w','h'];
+const lerpAng = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+function camPtRot(it, i){ for(let j=i; j>=0; j--){ const p = it.path && it.path[j]; if(p && p.rot != null) return p.rot; } return it.rot; }
+const moveLabel = c => c.move==='달리' ? `달리 ${c.dolly==='out'?'아웃':'인'} ${c.dollyDist || 1.5}m` : c.move;
+
+const f = n => +(+n).toFixed(3);
+const norm = a => ((a % 360) + 360) % 360;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= 상태 (작품 1개 = 씬 여러 개) ================= */
+const newId = () => 'sc' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function blankScene(n){ return {id:newId(), scene:String(n), place:'', W:10, H:8, items:[], walls:[], order:[], vline:null, seq:1}; }
+function blankProject(){ return {v:2, info:{title:'', author:''}, scenes:[blankScene(1)], cur:0}; }
+function fixScene(sc){
+  sc.items = sc.items || []; sc.walls = sc.walls || []; sc.order = sc.order || [];
+  sc.items.forEach(i => {
+    if(i.type==='light'){ if(!LIGHTS[i.kind]) i.kind = 'led'; if(i.memo === undefined) i.memo = ''; if(!i.temp) i.temp = 5600; if(!i.color) i.color = '#0a84ff'; if(!i.cmode) i.cmode = 'rgb'; }
+    if(i.type==='camera' && !CAMS[i.model]) i.model = 'Canon 90D';
+  });
+}
+function migrate(d){
+  if(!d) return null;
+  if(Array.isArray(d.scenes) && d.scenes.length){
+    d.v = 2; d.info = Object.assign({title:'', author:''}, d.info || {}); d.cur = clamp(d.cur|0, 0, d.scenes.length-1);
+    d.scenes.forEach(fixScene); return d;
+  }
+  if(Array.isArray(d.items)){   // 예전 버전(씬 1개) 파일도 불러올 수 있게
+    const inf = d.info || {};
+    const sc = Object.assign(blankScene(1), {scene:inf.scene || '1', place:inf.place || '', W:d.W || 10, H:d.H || 8,
+      items:d.items, walls:d.walls || [], order:d.order || [], vline:d.vline || null, seq:d.seq || 999});
+    fixScene(sc);
+    return {v:2, info:{title:inf.title || '', author:inf.author || ''}, scenes:[sc], cur:0};
+  }
+  return null;
+}
+function loadLocal(){
+  try{ const d = migrate(JSON.parse(localStorage.getItem(KEY))); if(d) return d; }catch(e){}
+  return blankProject();
+}
+let PJ = loadLocal(), S = PJ.scenes[PJ.cur];
+let sel = [], mode = null, drag = null, playing = false, ppm = 60, multi = false, pd = null, lpTimer = null, lastDup = 0;
+let snapOn = true; try{ snapOn = localStorage.getItem(KEY+'-snap') !== '0'; }catch(e){}
+let undoS = [], redoS = [], last = JSON.stringify(PJ), prevCrossed = new Set();
+
+const svg = $('#stage');
+const uid = () => 'i' + (S.seq++);
+const byId = id => S.items.find(i => i.id === id) || S.walls.find(w => w.id === id);
+const persons = () => S.items.filter(i => i.type === 'person');
+const nameOf = o => !o ? '' : o.type==='person' ? o.name : o.type==='camera' ? '카메라 '+o.num : o.type==='prop' ? (o.kind==='custom' ? (o.label || '기타 소품') : PROPS[o.kind].n) : o.type==='light' ? LIGHTS[o.kind].n : o.type==='mod' ? MODS[o.kind].n : o.type==='note' ? '말풍선 메모' : o.type==='door' ? '문' : o.type==='window' ? '창문' : '벽';
+
+/* ================= 저장 / 되돌리기 ================= */
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(PJ));
+    const d = new Date(); $('#saved').textContent = `✔ 자동 저장됨 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }catch(e){ $('#saved').textContent = '⚠ 저장 실패 (파일 저장을 이용하세요)'; }
+}
+function commit(){
+  const cur = JSON.stringify(PJ);
+  if(cur === last) return;
+  undoS.push(last); if(undoS.length > 100) undoS.shift();
+  redoS = []; last = cur; save(); checkCross(); updButtons();
+}
+function restore(json){
+  const before = S.id + S.W + 'x' + S.H;
+  PJ = JSON.parse(json); S = PJ.scenes[PJ.cur]; sel = sel.filter(id => byId(id)); mode = null; save(); prevCrossed = crossedSet();
+  renderBanner(); if(before !== S.id + S.W + 'x' + S.H) fit(); renderAll();
+}
+function undo(){ if(!undoS.length) return; redoS.push(last); last = undoS.pop(); restore(last); }
+function redo(){ if(!redoS.length) return; undoS.push(last); last = redoS.pop(); restore(last); }
+function updButtons(){
+  $('#bUndo').disabled = !undoS.length; $('#bRedo').disabled = !redoS.length;
+  $('#bSnap').classList.toggle('on', snapOn); $('#bMulti').classList.toggle('on', multi);
+  $('#bPlay').textContent = playing ? '⏳ 재생 중…' : '▶ 재생'; $('#bPlay').disabled = playing;
+}
+
+/* ================= 계산 ================= */
+function crossedSet(){
+  const set = new Set(); if(!S.vline) return set;
+  const a = byId(S.vline.a), b = byId(S.vline.b); if(!a || !b) return set;
+  const side = c => Math.sign((b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x));
+  let ref = 0;
+  for(const id of S.order){ const c = byId(id); if(!c) continue; const s = side(c);
+    if(s !== 0){ if(ref === 0) ref = s; else if(s !== ref) set.add(id); } }
+  return set;
+}
+function checkCross(){
+  const now = crossedSet();
+  const newly = [...now].filter(id => !prevCrossed.has(id)).map(id => '카메라 ' + byId(id).num);
+  if(newly.length) toast(`⚠️ ${newly.join(', ')}이(가) 가상선을 넘었어요!`, true);
+  prevCrossed = now;
+}
+function autoTargets(c){
+  const L = LENS[c.lens] || LENS.normal;
+  return persons().filter(p => {
+    const dx = p.x-c.x, dy = p.y-c.y, d = Math.hypot(dx,dy); if(d < .1 || d > 15) return false;
+    let a = Math.atan2(dy,dx)*180/Math.PI - c.rot; a = ((a+540)%360) - 180;
+    return Math.abs(a) <= L.fov/2;
+  }).map(p => p.name);
+}
+function pathLen(it){ const pts = [{x:it.x,y:it.y}, ...(it.path||[])]; let t = 0; for(let i=1;i<pts.length;i++) t += Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y); return t; }
+function alongPath(pts, t){
+  let total = 0; const seg = [];
+  for(let i=1;i<pts.length;i++){ const l = Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y); seg.push(l); total += l; }
+  if(total < 1e-6) return {x:pts[0].x, y:pts[0].y, ang:null, i:0, r:0};
+  let d = t*total;
+  for(let i=0;i<seg.length;i++){
+    if(d <= seg[i] || i === seg.length-1){ const r = seg[i] ? Math.min(1, d/seg[i]) : 1; const a = pts[i], b = pts[i+1];
+      return {x:a.x+(b.x-a.x)*r, y:a.y+(b.y-a.y)*r, ang:Math.atan2(b.y-a.y, b.x-a.x)*180/Math.PI, i, r}; }
+    d -= seg[i];
+  }
+}
+function snapPt(p, st){ return snapOn ? {x:Math.round(p.x/st)*st, y:Math.round(p.y/st)*st} : {x:f(p.x), y:f(p.y)}; }
+function toWorldXY(cx, cy){ const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+const toWorld = e => toWorldXY(e.clientX, e.clientY);
+
+/* ================= 그리기 (SVG) ================= */
+const lbl = (size, color) => `font-size="${size}" fill="${color}" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="${f(size*.28)}" paint-order="stroke" stroke-linejoin="round" pointer-events="none"`;
+function wedge(x, y, rot, fov, len){
+  const a1 = (rot-fov/2)*Math.PI/180, a2 = (rot+fov/2)*Math.PI/180;
+  return `M${f(x)} ${f(y)} L${f(x+len*Math.cos(a1))} ${f(y+len*Math.sin(a1))} A${len} ${len} 0 0 1 ${f(x+len*Math.cos(a2))} ${f(y+len*Math.sin(a2))} Z`;
+}
+function arrowHead(a, b, col){
+  const ang = Math.atan2(b.y-a.y, b.x-a.x), s = .3;
+  return `<path d="M${f(b.x)} ${f(b.y)} L${f(b.x-s*Math.cos(ang-.45))} ${f(b.y-s*Math.sin(ang-.45))} L${f(b.x-s*Math.cos(ang+.45))} ${f(b.y-s*Math.sin(ang+.45))} Z" fill="${col}" pointer-events="none"/>`;
+}
+function propSvg(it){
+  if(it.kind==='custom') return customPropSvg(it);
+  const P = PROPS[it.kind], w = P.w, h = P.h; let d = '';
+  if(it.kind==='chair') d = `<rect x="${-w/2}" y="${-h/2}" width="${w}" height=".12" fill="#8a6a43"/>`;
+  if(it.kind==='sofa') d = `<rect x="${-w/2}" y="${-h/2}" width="${w}" height=".25" fill="#7f97c2"/><rect x="${-w/2}" y="${-h/2}" width=".2" height="${h}" fill="#7f97c2"/><rect x="${w/2-.2}" y="${-h/2}" width=".2" height="${h}" fill="#7f97c2"/>`;
+  if(it.kind==='bed') d = `<rect x="${-w/2+.08}" y="${-h/2+.15}" width=".38" height="${h-.3}" rx=".08" fill="#fff" stroke="#9aa5b1" stroke-width=".02"/><line x1="${-w/2+.6}" y1="${-h/2}" x2="${-w/2+.6}" y2="${h/2}" stroke="#9aa5b1" stroke-width=".03"/>`;
+  if(it.kind==='locker') d = `<line x1="-.15" y1="${-h/2}" x2="-.15" y2="${h/2}" stroke="#6b7684" stroke-width=".02"/><line x1=".15" y1="${-h/2}" x2=".15" y2="${h/2}" stroke="#6b7684" stroke-width=".02"/>`;
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>${esc(it.label||P.n)} · 끌어서 옮기기</title>
+    <g transform="rotate(${f(it.rot)})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx=".05" fill="${P.fill}" stroke="#5b4a36" stroke-width=".03"/>${d}</g>
+    <text y=".07" ${lbl(.2,'#3b2f22')}>${esc(it.label||P.n)}</text></g>`;
+}
+function openingSvg(it){
+  let inner;
+  if(it.type==='door'){ const w = .9;
+    inner = `<rect x="${-w/2}" y="-.1" width="${w}" height=".2" fill="#fff"/><rect x="${-w/2-.05}" y="${-w-.05}" width="${w+.1}" height="${w+.2}" fill="transparent"/>
+      <line x1="${-w/2}" y1="0" x2="${-w/2}" y2="${-w}" stroke="#8b5e34" stroke-width=".06"/>
+      <path d="M${-w/2} ${-w} A${w} ${w} 0 0 1 ${w/2} 0" fill="none" stroke="#8b5e34" stroke-width=".025" stroke-dasharray=".07 .05"/>`;
+  } else {
+    inner = `<rect x="-.6" y="-.1" width="1.2" height=".2" fill="#e0efff" stroke="#3b82f6" stroke-width=".03"/><line x1="-.6" y1="0" x2=".6" y2="0" stroke="#3b82f6" stroke-width=".02"/>`;
+  }
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>${it.type==='door'?'문':'창문'} · 끌어서 옮기기</title><g transform="rotate(${f(it.rot)})">${inner}</g></g>`;
+}
+function sector(o, r0, r1){
+  if(r0 <= .06) return wedge(o.x, o.y, o.rot, o.fov, r1);
+  const a1 = (o.rot-o.fov/2)*Math.PI/180, a2 = (o.rot+o.fov/2)*Math.PI/180, P = (r,a) => `${f(o.x+r*Math.cos(a))} ${f(o.y+r*Math.sin(a))}`;
+  return `M${P(r0,a1)} L${P(r1,a1)} A${f(r1)} ${f(r1)} 0 0 1 ${P(r1,a2)} L${P(r0,a2)} A${f(r0)} ${f(r0)} 0 0 0 ${P(r0,a1)} Z`;
+}
+const relAng = (src, x, y) => { let a = Math.atan2(y-src.y, x-src.x)*180/Math.PI - src.rot; return ((a+540)%360) - 180; };
+function hitWedge(src, m){
+  const d = Math.hypot(m.x-src.x, m.y-src.y); if(d < .1) return null;
+  const tol = Math.atan2(modW(m)/2, d)*180/Math.PI*.6;
+  return Math.abs(relAng(src, m.x, m.y)) <= src.fov/2 + tol ? d : null;
+}
+// 조명 빛이 장비(고보·디퓨전·반사판·컬러 필름)를 지나며 어떻게 바뀌는지 계산
+function beamOf(lt){
+  const base = LIGHTS[lt.kind] || LIGHTS.led;
+  let src = {x:lt.x, y:lt.y, rot:lt.rot, fov:base.fov, R:base.len}, color = lightColor(lt), soft = false, r0 = 0;
+  const segs = [], bounces = [], hits = [], used = new Set(), blocks = [];
+  const blocked = (m) => { const a = relAng(src, m.x, m.y); return blocks.some(b => a > b.lo && a < b.hi); };
+  for(let g=0; g<10; g++){
+    let best = null;
+    S.items.forEach(m => { if(m.type!=='mod' || used.has(m.id)) return; const d = hitWedge(src, m);
+      if(d != null && d > r0 + .05 && d <= src.R + .3 && !blocked(m) && (!best || d < best.d)) best = {m, d}; });
+    if(!best) break;
+    const m = best.m, d = best.d; used.add(m.id); hits.push(m.id);
+    if(d > src.R - .6) src = Object.assign({}, src, {R:d + .9});   // 장비 뒤쪽 효과가 보이도록 빛을 조금 늘려요
+    segs.push(Object.assign({}, src, {r0, r1:d, color, soft, blocks:blocks.slice()}));
+    r0 = d;
+    if(m.kind==='gel') color = mixHex(color, m.color || '#ff8a3d', .75);
+    else if(m.kind==='diff') soft = true;
+    else if(m.kind==='gobo'){
+      const r = m.rot*Math.PI/180, hw = modW(m)/2, sx = -Math.sin(r)*hw, sy = Math.cos(r)*hw;
+      const a1 = relAng(src, m.x+sx, m.y+sy), a2 = relAng(src, m.x-sx, m.y-sy);
+      const lo = Math.max(Math.min(a1,a2), -src.fov/2), hi = Math.min(Math.max(a1,a2), src.fov/2);
+      if(hi > lo) blocks.push({lo, hi});
+    }
+    else if(m.kind==='refl'){
+      bounces.push({x:m.x, y:m.y, rot:m.rot, fov:80, R:2.2, color:mixHex(color, '#ffffff', .3), soft:true});
+    }
+  }
+  segs.push(Object.assign({}, src, {r0, r1:src.R, color, soft, blocks:blocks.slice()}));
+  return {segs, bounces, hits};
+}
+// 고보로 가려진 부분을 빼고 남은 빛 조각들
+function openPieces(sg){
+  let parts = [[-sg.fov/2, sg.fov/2]];
+  sg.blocks.forEach(b => { parts = parts.flatMap(([lo,hi]) => {
+    if(b.hi <= lo || b.lo >= hi) return [[lo,hi]];
+    const out = []; if(b.lo > lo) out.push([lo, b.lo]); if(b.hi < hi) out.push([b.hi, hi]); return out; }); });
+  return parts.filter(([lo,hi]) => hi - lo > .5).map(([lo,hi]) => Object.assign({}, sg, {rot:sg.rot + (lo+hi)/2, fov:hi-lo}));
+}
+function lightSvg(it, beam){
+  const L = LIGHTS[it.kind] || LIGHTS.led, col = lightColor(it), dark = mixHex(col, '#000000', .45), line = mixHex(col, '#000000', .3); let body;
+  beam = beam || beamOf(it);
+  if(it.kind==='tube') body = `<rect x="-.08" y="-.5" width=".16" height="1" rx=".08" fill="${col}" stroke="${line}" stroke-width=".035"/>`;
+  else if(it.kind==='amaran') body = `<circle r=".22" fill="${col}" stroke="${line}" stroke-width=".04"/><circle r=".1" fill="#fff" fill-opacity=".8"/>`;
+  else body = `<rect x="-.12" y="-.26" width=".24" height=".52" rx=".04" fill="${col}" stroke="${line}" stroke-width=".035"/><line x1=".12" y1="-.18" x2=".12" y2=".18" stroke="#fff" stroke-width=".05"/>`;
+  let g = '', defs = '';
+  beam.bounces.forEach(b => { const bl = mixHex(b.color, '#000000', .35), a = b.rot*Math.PI/180;
+    g += `<path d="${wedge(b.x,b.y,b.rot,b.fov,b.R)}" fill="${b.color}" fill-opacity="${b.soft?.28:.36}" stroke="${bl}" stroke-opacity=".6" stroke-width=".025" stroke-dasharray=".12 .08" pointer-events="none"/>
+      <text x="${f(b.x+b.R*.62*Math.cos(a))}" y="${f(b.y+b.R*.62*Math.sin(a)+.07)}" ${lbl(.17,bl)}>반사광</text>`; });
+  beam.segs.forEach((sg, k) => { if(sg.r1 - sg.r0 < .02) return;
+    const sl = mixHex(sg.color, '#000000', .3), uid2 = `${S.id}-${it.id}-${k}`;
+    if(sg.soft){ const st = f(Math.min(.9, sg.r0/sg.r1));
+      defs += `<radialGradient id="lg-${uid2}" gradientUnits="userSpaceOnUse" cx="${f(sg.x)}" cy="${f(sg.y)}" r="${f(sg.r1)}"><stop offset="${st}" stop-color="${sg.color}" stop-opacity=".36"/><stop offset="1" stop-color="${sg.color}" stop-opacity="0"/></radialGradient>`; }
+    openPieces(sg).forEach(pc => { const d = sector(pc, sg.r0, sg.r1);
+      g += sg.soft ? `<path d="${d}" fill="url(#lg-${uid2})" pointer-events="none"/>`
+                   : `<path d="${d}" fill="${sg.color}" fill-opacity=".42" stroke="${sl}" stroke-opacity=".55" stroke-width=".025" pointer-events="none"/>`; });
+  });
+  const fx = beam.hits.map(id => { const m = byId(id); return m ? MODS[m.kind].n : ''; }).filter(Boolean);
+  return `${defs ? `<defs>${defs}</defs>` : ''}${g}
+   <g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>${L.n} · ${lightTag(it)}${fx.length ? ' · 장비: ' + fx.join(', ') : ''} · ${L.d}</title>
+    <g transform="rotate(${f(it.rot)})">${body}</g><text y=".72" ${lbl(.21,dark)}>${L.n}${it.memo ? ' · ' + esc(it.memo) : ''}</text><text y=".95" ${lbl(.17,dark)}>${esc(lightTag(it))}</text></g>`;
+}
+function modSvg(it, on){
+  const M = MODS[it.kind] || MODS.diff, w = M.w, r = it.rot*Math.PI/180; let body;
+  if(it.kind==='gobo') body = `<rect x="-.08" y="${-w/2}" width=".16" height="${w}" rx=".02" fill="#1f2933"/>`;
+  else if(it.kind==='diff') body = `<rect x="-.07" y="${-w/2}" width=".14" height="${w}" rx=".03" fill="#ffffff" stroke="#8a96a3" stroke-width=".03"/><line x1="0" y1="${f(-w/2+.06)}" x2="0" y2="${f(w/2-.06)}" stroke="#c3cad3" stroke-width=".03" stroke-dasharray=".06 .05"/>`;
+  else if(it.kind==='refl') body = `<rect x="-.08" y="${-w/2}" width=".04" height="${w}" fill="#5b6573"/><rect x="-.04" y="${-w/2}" width=".1" height="${w}" rx=".03" fill="#ffffff" stroke="#8a6a43" stroke-width=".03"/>`;
+  else { const gc = it.color || '#ff8a3d'; body = `<rect x="-.04" y="${-w/2}" width=".08" height="${w}" rx=".02" fill="${gc}" fill-opacity=".85" stroke="${mixHex(gc,'#000000',.35)}" stroke-width=".025"/>`; }
+  const arrow = `<path d="M.14 0 L.3 0 M.24 -.06 L.31 0 L.24 .06" stroke="#5b6573" stroke-width=".03" fill="none" stroke-linecap="round"/>`;
+  const ly = f(Math.abs(Math.cos(r))*w/2 + .3);
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>${M.n} · ${on ? '조명에 적용 중' : '조명 부채꼴 안에 놓으면 효과가 생겨요'}</title>
+    <rect x="-.25" y="${-w/2-.1}" width=".5" height="${w+.2}" fill="transparent" transform="rotate(${f(it.rot)})"/>
+    <g transform="rotate(${f(it.rot)})">${body}${arrow}</g>
+    <text y="${ly}" ${lbl(.19, on ? '#1b7a43' : '#7b8794')}>${M.n}${on ? ' ✔' : ''}</text></g>`;
+}
+function customPropSvg(it){
+  const w = it.w || 1, h = it.h || 1, c = it.color || '#9aa5b1', st = mixHex(c, '#000000', .4); let shape;
+  if(it.shape==='circle') shape = `<ellipse rx="${f(w/2)}" ry="${f(h/2)}" fill="${c}" stroke="${st}" stroke-width=".03"/>`;
+  else if(it.shape==='tri') shape = `<polygon points="0,${f(-h/2)} ${f(w/2)},${f(h/2)} ${f(-w/2)},${f(h/2)}" fill="${c}" stroke="${st}" stroke-width=".03" stroke-linejoin="round"/>`;
+  else shape = `<rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx=".05" fill="${c}" stroke="${st}" stroke-width=".03"/>`;
+  const nm = it.label || '기타';
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>${esc(nm)} · 끌어서 옮기기</title>
+    <g transform="rotate(${f(it.rot)})">${shape}</g><text y="${it.shape==='tri' ? f(h*.2) : '.07'}" ${lbl(.2,'#1f2933')}>${esc(nm)}</text></g>`;
+}
+function noteBox(it){
+  const lines = String(it.text || '').split('\n').slice(0, 8), fs = .22;
+  const len = l => [...l].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e80 ? 1 : .58), 0);
+  const empty = !lines.join('').trim();
+  const w = Math.max(1.2, Math.max(...(empty ? [7] : lines.map(len))) * fs + .4), h = (empty ? 1 : lines.length) * .3 + .26;
+  return {w, h, lines: empty ? ['(메모를 적어요)'] : lines, empty, fs};
+}
+function noteSvg(it){
+  const b = noteBox(it), c = it.color || '#fff3b0', st = mixHex(c, '#000000', .45);
+  const tx = it.tx ?? it.x + 1, ty = it.ty ?? it.y + 1, dx = tx - it.x, dy = ty - it.y, L = Math.hypot(dx, dy) || 1, px = -dy/L*.16, py = dx/L*.16;
+  const tail = `${f(it.x+px)},${f(it.y+py)} ${f(it.x-px)},${f(it.y-py)} ${f(tx)},${f(ty)}`;
+  const y0 = it.y - b.h/2 + .13 + b.fs*.85;
+  return `<g pointer-events="none"><polygon points="${tail}" fill="${c}" stroke="${st}" stroke-width=".03" stroke-linejoin="round"/></g>
+    <g data-role="item" data-id="${it.id}" style="cursor:move"><title>말풍선 메모 · 끌어서 옮기기</title>
+    <rect x="${f(it.x-b.w/2)}" y="${f(it.y-b.h/2)}" width="${f(b.w)}" height="${f(b.h)}" rx=".14" fill="${c}" stroke="${st}" stroke-width=".03"/>
+    <polygon points="${tail}" fill="${c}" pointer-events="none"/>
+    ${b.lines.map((l, k) => `<text x="${f(it.x)}" y="${f(y0 + k*.3)}" font-size="${b.fs}" fill="${b.empty ? '#9aa5b1' : '#1f2933'}" text-anchor="middle" font-weight="600" pointer-events="none">${esc(l)}</text>`).join('')}</g>`;
+}
+function dollySvg(it){
+  const dist = it.dollyDist || 1.5, out = it.dolly==='out', a = it.rot*Math.PI/180, sgn = out ? -1 : 1;
+  const ex = it.x + Math.cos(a)*dist*sgn, ey = it.y + Math.sin(a)*dist*sgn, nx = -Math.sin(a)*.14, ny = Math.cos(a)*.14;
+  const rail = (o) => `<line x1="${f(it.x+nx*o)}" y1="${f(it.y+ny*o)}" x2="${f(ex+nx*o)}" y2="${f(ey+ny*o)}" stroke="#8b5e34" stroke-width=".035"/>`;
+  return `<g pointer-events="none">${rail(1)}${rail(-1)}<line x1="${f(it.x)}" y1="${f(it.y)}" x2="${f(ex)}" y2="${f(ey)}" stroke="#8b5e34" stroke-width=".04" stroke-dasharray=".1 .08"/>${arrowHead({x:it.x,y:it.y},{x:ex,y:ey},'#8b5e34')}
+    <text x="${f(ex+nx*2.6)}" y="${f(ey+ny*2.6+.07)}" ${lbl(.19,'#8b5e34')}>달리 ${out?'아웃':'인'} ${dist}m</text></g>`;
+}
+function coneSvg(it, bad){
+  const L = LENS[it.lens] || LENS.normal, fov = it.fov || L.fov, col = bad ? '#e5484d' : '#2f6fed';
+  const a = it.rot*Math.PI/180, tx = it.x + L.len*.82*Math.cos(a), ty = it.y + L.len*.82*Math.sin(a);
+  return `<path d="${wedge(it.x,it.y,it.rot,fov,L.len)}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-opacity=".35" stroke-width=".025" pointer-events="none"/>
+    <text x="${f(tx)}" y="${f(ty+.08)}" ${lbl(.22,col)}>${it.num} · ${esc(it.size)}</text>`;
+}
+function pathSvg(it){
+  const pts = [{x:it.x,y:it.y}, ...it.path], col = it.type==='person' ? it.color : '#1f2933';
+  const d = pts.map((p,i) => (i?'L':'M') + f(p.x) + ' ' + f(p.y)).join(' ');
+  let g = `<path d="${d}" fill="none" stroke="${col}" stroke-width=".06" ${it.type==='person'?'stroke-dasharray=".22 .14"':''} stroke-linejoin="round" pointer-events="none"/>`;
+  pts.slice(1,-1).forEach(p => g += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r=".07" fill="${col}" pointer-events="none"/>`);
+  g += arrowHead(pts[pts.length-2], pts[pts.length-1], col);
+  if(it.type==='camera') it.path.forEach((p, k) => { const a = camPtRot(it, k)*Math.PI/180, ex = p.x + Math.cos(a)*.45, ey = p.y + Math.sin(a)*.45;
+    g += `<g pointer-events="none"><line x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(ex)}" y2="${f(ey)}" stroke="#2f6fed" stroke-width=".04"/>${arrowHead(p, {x:ex, y:ey}, '#2f6fed')}
+      <circle cx="${f(p.x)}" cy="${f(p.y)}" r=".13" fill="#fff" stroke="#2f6fed" stroke-width=".03"/><text x="${f(p.x)}" y="${f(p.y+.06)}" font-size=".16" font-weight="700" fill="#2f6fed" text-anchor="middle">${k+1}</text></g>`; });
+  return g;
+}
+function personSvg(it){
+  const nm = it.name || '?';
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>인물 ${esc(nm)} · 끌어서 옮기기</title>
+    <g transform="rotate(${f(it.rot)})"><path d="M.27 -.17 L.58 0 L.27 .17 Z" fill="${it.color}"/></g>
+    <circle r=".32" fill="${it.color}" stroke="#fff" stroke-width=".05"/>
+    <text y=".11" font-size=".3" font-weight="700" fill="#fff" text-anchor="middle" pointer-events="none">${esc([...nm][0])}</text>
+    ${[...nm].length > 1 ? `<text y=".68" ${lbl(.24,'#1f2933')}>${esc(nm)}</text>` : ''}</g>`;
+}
+function cameraSvg(it, bad){
+  const col = bad ? '#e5484d' : '#1f2933', C = CAMS[it.model] || CAMS['Canon 90D']; let body;
+  if(it.model==='스마트폰') body = `<rect x="-.11" y="-.21" width=".22" height=".42" rx=".06" fill="${col}"/><circle cx=".06" cy="-.12" r=".035" fill="#fff"/>`;
+  else if(it.model==='캠코더') body = `<rect x="-.42" y="-.16" width=".5" height=".32" rx=".08" fill="${col}"/><path d="M.08 -.1 L.3 -.17 L.3 .17 L.08 .1 Z" fill="${col}"/><rect x="-.32" y="-.25" width=".3" height=".07" rx=".03" fill="${col}"/>`;
+  else if(it.model==='Sony A7') body = `<rect x="-.3" y="-.2" width=".36" height=".4" rx=".06" fill="${col}"/><rect x=".06" y="-.13" width=".28" height=".26" rx=".04" fill="${col}"/>`;
+  else body = `<rect x="-.34" y="-.21" width=".46" height=".42" rx=".07" fill="${col}"/><path d="M.1 -.1 L.34 -.21 L.34 .21 L.1 .1 Z" fill="${col}"/>`;
+  return `<g data-role="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)})" style="cursor:move"><title>카메라 ${it.num} · ${esc(it.model)} · ${esc(it.size)} · 끌어서 옮기기</title>
+    <g transform="rotate(${f(it.rot)})">${body}</g>
+    <text y=".62" ${lbl(.24,col)}>${bad?'⚠ ':''}카메라 ${it.num}</text><text y=".86" ${lbl(.18,'#5f6b7a')}>${esc(C.s)}</text></g>`;
+}
+function bounds(it){
+  if(it.type==='person') return {c:1, r:.5, R:1};
+  if(it.type==='camera') return {c:1, r:.52, R:1.05};
+  if(it.type==='light') return it.kind==='tube' ? {c:1, r:.6, R:1} : {c:1, r:.38, R:.85};
+  if(it.type==='door') return {x:-.55, y:-1.05, w:1.1, h:1.2, R:1};
+  if(it.type==='window') return {x:-.72, y:-.22, w:1.44, h:.44, R:1.1};
+  if(it.type==='mod'){ const w = modW(it); return {x:-.22, y:-w/2-.1, w:.44, h:w+.2, R:.75}; }
+  if(it.type==='prop' && it.kind==='custom'){ const w = it.w || 1, h = it.h || 1; return {x:-w/2-.1, y:-h/2-.1, w:w+.2, h:h+.2, R:Math.max(w,h)/2+.5}; }
+  const P = PROPS[it.kind]; return {x:-P.w/2-.1, y:-P.h/2-.1, w:P.w+.2, h:P.h+.2, R:Math.max(P.w,P.h)/2+.5};
+}
+function handlesSvg(){
+  const A = '#2f6fed'; let s = '';
+  sel.forEach(id => {
+    const it = byId(id); if(!it) return;
+    if(it.type==='wall'){
+      const L = Math.hypot(it.x2-it.x1, it.y2-it.y1);
+      s += `<text x="${f((it.x1+it.x2)/2)}" y="${f((it.y1+it.y2)/2-.25)}" ${lbl(.25,A)}>${L.toFixed(1)}m</text>`;
+      [1,2].forEach(e => s += `<g data-role="wend" data-id="${id}" data-end="${e}" style="cursor:crosshair"><title>끝점을 끌어서 길이·방향 바꾸기</title><circle cx="${f(it['x'+e])}" cy="${f(it['y'+e])}" r=".38" fill="transparent"/><circle cx="${f(it['x'+e])}" cy="${f(it['y'+e])}" r=".14" fill="#fff" stroke="${A}" stroke-width=".05"/></g>`);
+      return;
+    }
+    if(it.type==='note'){ const nb = noteBox(it), tx = it.tx ?? it.x + 1, ty = it.ty ?? it.y + 1;
+      s += `<rect x="${f(it.x-nb.w/2-.08)}" y="${f(it.y-nb.h/2-.08)}" width="${f(nb.w+.16)}" height="${f(nb.h+.16)}" rx=".18" fill="none" stroke="${A}" stroke-width=".035" stroke-dasharray=".12 .08" pointer-events="none"/>`;
+      if(sel.length === 1) s += `<g data-role="ntail" data-id="${id}" style="cursor:crosshair"><title>꼬리 끝을 끌어서 가리킬 곳 정하기</title><circle cx="${f(tx)}" cy="${f(ty)}" r=".35" fill="transparent"/><circle cx="${f(tx)}" cy="${f(ty)}" r=".13" fill="${A}" stroke="#fff" stroke-width=".04"/></g>`;
+      return;
+    }
+    if(it.type==='camera' && sel.length === 1 && it.path && it.path.length && !(mode && mode.type==='path'))
+      it.path.forEach((p, k) => { const a = camPtRot(it, k)*Math.PI/180, hx = p.x + Math.cos(a)*.62, hy = p.y + Math.sin(a)*.62;
+        s += `<g data-role="prot" data-id="${id}" data-i="${k}" style="cursor:grab"><title>지점 ${k+1}에서 카메라가 바라볼 방향 정하기</title><circle cx="${f(hx)}" cy="${f(hy)}" r=".3" fill="transparent"/><circle cx="${f(hx)}" cy="${f(hy)}" r=".11" fill="${A}" stroke="#fff" stroke-width=".04"/></g>`; });
+    const b = bounds(it);
+    s += `<g transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot)})" pointer-events="none">${b.c
+      ? `<circle r="${b.r}" fill="none" stroke="${A}" stroke-width=".035" stroke-dasharray=".12 .08"/>`
+      : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx=".08" fill="none" stroke="${A}" stroke-width=".035" stroke-dasharray=".12 .08"/>`}</g>`;
+    if(sel.length === 1 && !(mode && mode.type==='path')){
+      const a = it.rot*Math.PI/180, hx = it.x + b.R*Math.cos(a), hy = it.y + b.R*Math.sin(a);
+      s += `<line x1="${f(it.x)}" y1="${f(it.y)}" x2="${f(hx)}" y2="${f(hy)}" stroke="${A}" stroke-width=".03" pointer-events="none"/>
+        <g data-role="rot" data-id="${id}" style="cursor:grab"><title>파란 손잡이를 돌려서 방향 바꾸기</title><circle cx="${f(hx)}" cy="${f(hy)}" r=".4" fill="transparent"/><circle cx="${f(hx)}" cy="${f(hy)}" r=".17" fill="${A}" stroke="#fff" stroke-width=".05"/><text x="${f(hx)}" y="${f(hy+.07)}" font-size=".2" fill="#fff" text-anchor="middle" pointer-events="none">↻</text></g>`;
+    }
+  });
+  return s;
+}
+function svgMarkup(o = {}){
+  const clean = !!o.clean, anim = o.anim || null, W = S.W, H = S.H, ui = !clean && !anim;
+  const P = it => (anim && anim[it.id]) ? Object.assign({}, it, anim[it.id]) : it;
+  const crossed = crossedSet(), items = S.items;
+  let s = `<g font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+  for(let k=0;k<=W*2;k++){ const m = k%2===0; s += `<line x1="${k/2}" y1="0" x2="${k/2}" y2="${H}" stroke="${m?'#d3d9e1':'#eef1f5'}" stroke-width="${m?.02:.012}"/>`; }
+  for(let k=0;k<=H*2;k++){ const m = k%2===0; s += `<line x1="0" y1="${k/2}" x2="${W}" y2="${k/2}" stroke="${m?'#d3d9e1':'#eef1f5'}" stroke-width="${m?.02:.012}"/>`; }
+  s += `<g pointer-events="none"><path d="M${W-1.3} ${H-.4} V${H-.3} H${W-.3} V${H-.4}" fill="none" stroke="#7b8794" stroke-width=".035"/><text x="${W-.8}" y="${H-.46}" font-size=".22" text-anchor="middle" fill="#7b8794">1m</text></g>`;
+
+  items.filter(i => i.type==='prop').forEach(i => s += propSvg(i));
+  S.walls.forEach(w => { const on = ui && sel.includes(w.id);
+    s += `<g data-role="wall" data-id="${w.id}" style="cursor:move"><title>벽 · 끌어서 옮기기</title>
+      <line x1="${f(w.x1)}" y1="${f(w.y1)}" x2="${f(w.x2)}" y2="${f(w.y2)}" stroke="transparent" stroke-width=".5" stroke-linecap="round"/>
+      <line x1="${f(w.x1)}" y1="${f(w.y1)}" x2="${f(w.x2)}" y2="${f(w.y2)}" stroke="${on?'#2f6fed':'#334155'}" stroke-width=".15" stroke-linecap="round"/></g>`; });
+  items.filter(i => i.type==='door' || i.type==='window').forEach(i => s += openingSvg(i));
+
+  if(S.vline){ const a = byId(S.vline.a), b = byId(S.vline.b);
+    if(a && b){ const pa = P(a), pb = P(b), dx = pb.x-pa.x, dy = pb.y-pa.y, L = Math.hypot(dx,dy) || 1, ux = dx/L, uy = dy/L, E = W+H;
+      s += `<line x1="${f(pa.x-ux*E)}" y1="${f(pa.y-uy*E)}" x2="${f(pb.x+ux*E)}" y2="${f(pb.y+uy*E)}" stroke="#f59e0b" stroke-width=".05" stroke-dasharray=".25 .15" pointer-events="none"/>
+        ${(() => { const hz = Math.abs(ux) >= Math.abs(uy);
+          const lx = hz ? .95 : pa.x + ux/uy*(.8 - pa.y), ly = hz ? pa.y + uy/ux*(.95 - pa.x) : .8;
+          return `<text x="${f(clamp(lx,.9,W-.9))}" y="${f(clamp(ly-.2,.4,H-.4))}" ${lbl(.22,'#b45309')}>180° 가상선</text>`; })()}`; } }
+
+  const applied = new Set();
+  items.filter(i => i.type==='light').forEach(i => { const bm = beamOf(P(i)); bm.hits.forEach(h => applied.add(h)); s += lightSvg(P(i), bm); });
+  items.filter(i => i.type==='mod').forEach(i => s += modSvg(i, applied.has(i.id)));
+  items.filter(i => i.type==='camera').forEach(i => s += coneSvg(P(i), crossed.has(i.id)));
+  items.filter(i => i.type==='camera' && i.move==='달리' && !(i.path && i.path.length)).forEach(i => s += dollySvg(i));
+  items.filter(i => i.path && i.path.length).forEach(i => s += pathSvg(i));
+  items.filter(i => i.type==='person').forEach(i => s += personSvg(P(i)));
+  items.filter(i => i.type==='camera').forEach(i => s += cameraSvg(P(i), crossed.has(i.id)));
+  items.filter(i => i.type==='note').forEach(i => s += noteSvg(i));
+
+  if(ui) s += handlesSvg();
+  if(ui && drag && drag.kind==='newwall'){
+    const L = Math.hypot(drag.x2-drag.x1, drag.y2-drag.y1);
+    s += `<line x1="${f(drag.x1)}" y1="${f(drag.y1)}" x2="${f(drag.x2)}" y2="${f(drag.y2)}" stroke="#2f6fed" stroke-opacity=".7" stroke-width=".15" stroke-linecap="round" pointer-events="none"/>
+      <text x="${f((drag.x1+drag.x2)/2)}" y="${f((drag.y1+drag.y2)/2-.25)}" ${lbl(.25,'#2f6fed')}>${L.toFixed(1)}m</text>`;
+  }
+  if(ui && !items.length && !S.walls.length) s += `<text x="${W/2}" y="${H/2}" font-size=".38" fill="#9aa5b1" text-anchor="middle" pointer-events="none">👈 왼쪽 도구 상자에서 끌어다 놓아 보세요</text>`;
+  return s + '</g>';
+}
+function renderCanvas(){
+  if(playing) return;
+  svg.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`);
+  svg.innerHTML = svgMarkup();
+}
+
+/* ================= 설정창 ================= */
+function optCards(field, list, cur){
+  return `<div class="opts">${list.map(([v,,d]) => `<div class="opt ${v===cur?'sel':''}" data-pick="${field}" data-v="${v}"><b>${v}</b><small>${d}</small></div>`).join('')}</div>`;
+}
+function dirField(o){
+  const r = Math.round(norm(o.rot));
+  return `<div class="field"><div class="t">방향 <span class="val">${r}°</span></div>
+    <div class="row"><button data-act="rotL" title="왼쪽으로 45° 돌리기">↺</button><input type="range" min="0" max="359" step="1" data-f="rot" value="${r}" style="flex:1"><button data-act="rotR" title="오른쪽으로 45° 돌리기">↻</button></div></div>`;
+}
+function pathField(o, label, desc){
+  const has = o.path && o.path.length;
+  return `<div class="field"><div class="t">${label}</div>
+    <div class="row"><button data-act="pathStart">✏️ ${has?'동선 이어 그리기':'동선 그리기'}</button>${has?'<button class="danger" data-act="pathClear">지우기</button>':''}</div>
+    <p class="hint" style="margin:6px 0 0">${has ? `지점 ${o.path.length}개 · 약 ${pathLen(o).toFixed(1)}m 이동` : desc}</p></div>`;
+}
+const actions = `<div class="row" style="margin-top:6px"><button data-act="dup" title="복제 (우클릭 · 길게 누르기 · Ctrl+D)">📄 복제</button><button class="danger" data-act="del" title="삭제 (Delete 키)">🗑 삭제</button></div>`;
+
+function lightColorField(o){
+  const mode = lightMode(o); let h = '';
+  if(o.kind==='tube') h += `<div class="field"><div class="t">빛 색 정하는 방법</div><div class="opts g2">
+      <div class="opt ${mode==='rgb'?'sel':''}" data-pick="cmode" data-v="rgb"><b>🌈 RGB 색</b><small>빨강·파랑 같은 색</small></div>
+      <div class="opt ${mode==='cct'?'sel':''}" data-pick="cmode" data-v="cct"><b>🌡 색온도</b><small>따뜻한↔차가운 흰빛</small></div></div></div>`;
+  if(mode==='rgb'){
+    const cur = lightColor(o).toLowerCase();
+    h += `<div class="field"><div class="t">빛 색 <span class="val" style="color:${mixHex(cur,'#000000',.3)}">${esc(lightTag(o))}</span></div>
+      <div class="swatches">${RGB_SWATCHES.map(([c,n]) => `<button class="sw ${c===cur?'sel':''}" style="background:${c}" data-pick="color" data-v="${c}" title="${n}"></button>`).join('')}</div>
+      <label class="pick"><input type="color" data-f="color" value="${cur}"> 🎨 직접 고르기</label>
+      <p class="hint" style="margin:8px 0 0">💡 배경을 물들이거나 분위기(밤·공포·설렘)를 만들 때 써요.</p></div>`;
+  } else {
+    const [a,b] = CT_RANGE[o.kind] || CT_RANGE.led, k = lightTemp(o);
+    h += `<div class="field"><div class="t">색온도 <span class="val">${k}K</span></div>
+      <div class="ctbar" style="background:${ctGradient(a,b)}"></div>
+      <input type="range" min="${a}" max="${b}" step="100" data-f="temp" data-unit="K" value="${k}" style="width:100%">
+      <div class="ctends"><span>🔥 따뜻함 ${a}K</span><span>${b}K 차가움 ❄</span></div>
+      <div class="chips">${CT_PRESETS.map(([t,n]) => `<button class="chip ${t===k?'sel':''}" data-pick="temp" data-v="${t}"><span class="dot" style="background:${ctColor(t)}"></span><span><b>${t}K</b><br>${n}</span></button>`).join('')}</div>
+      <p class="hint" style="margin:8px 0 0">숫자가 <b>낮을수록 주황빛</b>, <b>높을수록 푸른빛</b>이에요.<br>📷 카메라 화이트밸런스를 같은 숫자로 맞추면 흰색이 하얗게 찍혀요.<br>※ 작업판 색은 알아보기 쉽게 진하게 보여 줘요.</p></div>`;
+  }
+  return h;
+}
+function dollyField(o){
+  const dist = o.dollyDist || 1.5;
+  return `<div class="field"><div class="t">달리 방향</div><div class="opts g2">${DOLLY.map(([k,n,d]) => `<div class="opt ${k===(o.dolly||'in')?'sel':''}" data-pick="dolly" data-v="${k}"><b>${n}</b><small>${d}</small></div>`).join('')}</div></div>
+    <div class="field"><div class="t">이동 거리 <span class="val">${dist}m</span></div><input type="range" min=".5" max="5" step=".5" data-f="dollyDist" data-unit="m" value="${dist}" style="width:100%">
+      <p class="hint" style="margin:6px 0 0">카메라는 바라보는 방향으로 <b>앞뒤로만</b> 움직여요. 줌과 비슷해 보이지만, 달리는 인물과 배경의 거리감이 함께 바뀌어요.</p></div>`;
+}
+function lightsHitting(m){
+  return S.items.filter(l => l.type==='light' && beamOf(l).hits.includes(m.id)).map(l => LIGHTS[l.kind].n + (l.memo ? '(' + l.memo + ')' : ''));
+}
+function lightModsInfo(o){
+  const names = beamOf(o).hits.map(id => { const m = byId(id); return m ? MODS[m.kind].ic + ' ' + MODS[m.kind].n : ''; }).filter(Boolean);
+  return names.length ? `<div class="okbox">🎛 이 조명에 적용된 장비: <b>${names.join(', ')}</b></div>`
+    : `<p class="hint">🎛 조명 앞(부채꼴 안)에 <b>빛 조절 장비</b>를 놓으면 빛이 바뀌어요.</p>`;
+}
+function modOptions(o){
+  if(o.kind==='gel'){ const cur = (o.color || '#ff8a3d').toLowerCase();
+    return `<div class="field"><div class="t">필름 색</div><div class="swatches">${GELS.map(([c,n]) => `<button class="sw ${c===cur?'sel':''}" style="background:${c}" data-pick="color" data-v="${c}" title="${n}"></button>`).join('')}</div>
+      <p class="hint" style="margin:6px 0 0">${(GELS.find(([c]) => c===cur) || [0,'직접 고른 색'])[1]}</p>
+      <label class="pick"><input type="color" data-f="color" value="${cur}"> 🎨 직접 고르기</label></div>`; }
+  return '';
+}
+function renderPanel(){
+  const P = $('#panel');
+  if(mode && mode.type==='path'){ const it = byId(mode.id);
+    P.innerHTML = `<h3>✏️ 동선 그리기</h3><p class="hint">작업판을 눌러서 <b>${esc(nameOf(it))}</b>이(가) 지나갈 지점을 차례로 찍어요.<br>지금까지 <b>${it.path.length}개</b> · 약 <b>${pathLen(it).toFixed(1)}m</b></p>
+      <div class="row"><button data-act="pathUndo">↩ 마지막 점 지우기</button><button class="primary" data-act="modeDone">✔ 완료</button></div>`; return; }
+  if(mode && mode.type==='wall'){
+    P.innerHTML = `<h3>🧱 벽 그리기</h3><p class="hint">작업판 위에서 <b>누른 채로 끌면</b> 벽이 그려져요.<br>여러 개를 연달아 그릴 수 있어요. 다 그렸으면 <b>완료</b>를 눌러요.</p><button class="primary" data-act="modeDone">✔ 완료</button>`; return; }
+
+  if(!sel.length){
+    const ps = persons(), va = S.vline ? S.vline.a : ps[0]?.id, vb = S.vline ? S.vline.b : ps[1]?.id;
+    const opts = cur => ps.map(p => `<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.name)}</option>`).join('');
+    P.innerHTML = `<h3>🎬 씬 ${esc(S.scene)} 설정</h3><p class="hint">작업판의 요소를 누르면 여기에서 자세히 설정할 수 있어요.</p>
+      <div class="field"><div class="t">작업판 크기 (가로 × 세로, m)</div><div class="row"><input type="number" min="4" max="40" data-scene="W" value="${S.W}" style="width:90px"> × <input type="number" min="4" max="40" data-scene="H" value="${S.H}" style="width:90px"></div></div>
+      <div class="field"><div class="t">180° 가상선</div>${ps.length < 2 ? '<p class="hint">인물을 2명 이상 놓으면 쓸 수 있어요.</p>' :
+        `<div class="row"><select id="vA" style="flex:1">${opts(va)}</select>↔<select id="vB" style="flex:1">${opts(vb)}</select></div>
+         <div class="row" style="margin-top:8px"><button class="primary" data-act="vlineSet">가상선 표시</button>${S.vline?'<button data-act="vlineOff">끄기</button>':''}</div>`}</div>
+      <div class="field"><div class="t">씬 관리</div><div class="row"><button data-act="sceneCopy" title="공간·인물·카메라를 그대로 복사해서 새 씬을 만들어요">📄 이 씬 복사</button>${PJ.scenes.length > 1 ? '<button class="danger" data-act="sceneDel">🗑 이 씬 삭제</button>' : ''}</div>
+        <p class="hint" style="margin:6px 0 0">같은 장소에서 이어지는 씬은 복사해서 쓰면 편해요.</p></div>
+      <div class="tipbox"><b>💡 사용 꿀팁</b><br>• 끌어서 옮기고, <b>파란 손잡이</b>로 돌려요<br>• 삭제: Delete 키<br>• 복제: 우클릭 (태블릿은 길게 누르기)<br>• 되돌리기: Ctrl+Z<br>• 카메라 앞 <b>부채꼴</b> = 화면에 찍히는 범위</div>`;
+    return;
+  }
+  if(sel.length > 1){
+    const two = sel.length===2 && sel.every(id => byId(id)?.type==='person');
+    P.innerHTML = `<h3>☑ ${sel.length}개 선택됨</h3><p class="hint">함께 끌어서 옮길 수 있어요.</p>
+      ${two ? `<button class="primary" data-act="vlinePair" style="width:100%;margin-bottom:12px">↔ 두 인물 사이에 180° 가상선 표시</button>` : '<p class="hint">💡 인물 2명만 고르면 180° 가상선을 그릴 수 있어요.</p>'}${actions}`;
+    return;
+  }
+  const o = byId(sel[0]); if(!o){ sel = []; return renderPanel(); }
+  let h = '';
+  if(o.type==='person'){
+    h = `<h3>🧍 인물</h3>
+      <div class="field"><div class="t">이름</div><input type="text" data-f="name" value="${esc(o.name)}" maxlength="10" placeholder="예: 선빈"></div>
+      <div class="field"><div class="t">색상</div><div class="swatches">${PCOLORS.map(c => `<button class="sw ${c===o.color?'sel':''}" style="background:${c}" data-pick="color" data-v="${c}" title="색 바꾸기"></button>`).join('')}</div></div>
+      ${dirField(o)}${pathField(o,'인물 동선 (점선 화살표)','인물이 움직이는 길을 화살표로 그려요.')}
+      <p class="hint">💡 Shift+클릭(또는 [☑ 여러 개 선택])으로 인물 2명을 고르면 180° 가상선을 그릴 수 있어요.</p>${actions}`;
+  } else if(o.type==='camera'){
+    const bad = crossedSet().has(o.id), auto = autoTargets(o).join(', ');
+    h = `<h3>🎥 카메라 ${o.num}</h3>
+      ${bad ? '<div class="warnbox">⚠️ <b>가상선을 넘었어요!</b><br>이대로 찍으면 인물의 좌우 위치가 뒤바뀌어 보여서 관객이 헷갈려요. 다른 카메라들과 같은 쪽으로 옮겨 보세요.</div>' : ''}
+      <div class="field"><div class="t">카메라 기종</div><div class="opts g2">${Object.entries(CAMS).map(([k,C]) => `<div class="opt ${k===o.model?'sel':''}" data-pick="model" data-v="${k}"><b>${k}</b><small>${C.d}</small></div>`).join('')}</div></div>
+      <div class="field"><div class="t">렌즈 (찍히는 범위)</div><div class="opts g3">${Object.entries(LENS).map(([k,L]) => `<div class="opt ${k===o.lens?'sel':''}" data-pick="lens" data-v="${k}"><b>${L.label}</b><small>${L.sub}</small></div>`).join('')}</div>
+        <p class="hint" style="margin:6px 0 0">※ mm는 풀프레임(Sony A7) 기준이에요.</p></div>
+      <div class="field"><div class="t">샷 크기</div>${optCards('size', SIZES, o.size)}</div>
+      <div class="field"><div class="t">카메라 앵글</div>${optCards('angle', ANGLES, o.angle)}</div>
+      <div class="field"><div class="t">카메라 무빙</div>${optCards('move', MOVES, o.move)}</div>
+      ${o.move==='달리' ? dollyField(o) : ''}
+      <div class="field"><div class="t">촬영 대상</div><input type="text" data-f="target" value="${esc(o.target)}" placeholder="${auto ? '자동: '+esc(auto) : '예: 선빈'}"></div>
+      <div class="field"><div class="t">메모</div><input type="text" data-f="memo" value="${esc(o.memo)}" placeholder="예: 선빈 어깨 너머로 한솔"></div>
+      ${dirField(o)}${pathField(o,'카메라 이동 경로 (실선 화살표)','트래킹처럼 카메라가 움직일 때 그려요.')}${o.path && o.path.length ? '<p class="hint">🧭 작업판의 지점 번호 옆 <b>파란 점</b>을 돌리면 그 지점에서 카메라가 바라볼 방향이 정해져요. ▶ 재생하면 방향이 바뀌며 움직여요.</p>' : ''}${actions}`;
+  } else if(o.type==='light'){
+    h = `<h3>💡 조명</h3><div class="field"><div class="t">조명 장비</div><div class="opts">${Object.entries(LIGHTS).map(([k,L]) => `<div class="opt ${k===o.kind?'sel':''}" data-pick="kind" data-v="${k}"><b>${L.n}</b><small>${L.d}</small></div>`).join('')}</div></div>
+      ${lightColorField(o)}
+      ${lightModsInfo(o)}
+      <div class="field"><div class="t">역할 메모</div><input type="text" data-f="memo" value="${esc(o.memo||'')}" maxlength="10" placeholder="예: 키라이트"></div>
+      ${dirField(o)}${actions}<div class="tipbox" style="margin-top:16px">${LIGHT_HELP}</div>`;
+  } else if(o.type==='note'){
+    h = `<h3>💬 말풍선 메모</h3>
+      <div class="field"><div class="t">메모 내용</div><textarea data-f="text" maxlength="120" placeholder="예: 여기서 선빈이가 뒤돌아봐요">${esc(o.text||'')}</textarea>
+        <p class="hint" style="margin:6px 0 0">Enter로 줄을 바꿀 수 있어요 (최대 8줄).</p></div>
+      <div class="field"><div class="t">말풍선 색</div><div class="swatches">${NOTE_COLORS.map(([c,n]) => `<button class="sw ${c===o.color?'sel':''}" style="background:${c}" data-pick="color" data-v="${c}" title="${n}"></button>`).join('')}</div></div>
+      <p class="hint">💡 꼬리 끝의 <b>파란 점</b>을 끌어서 가리킬 곳을 정해요.</p>${actions}`;
+  } else if(o.type==='mod'){
+    const M = MODS[o.kind], on = lightsHitting(o);
+    h = `<h3>${M.ic} ${M.n}</h3><p class="hint">${M.d}</p>
+      ${on.length ? `<div class="okbox">✔ <b>${on.join(', ')}</b> 빛에 적용 중이에요.</div>` : '<div class="warnbox">조명 <b>부채꼴 안</b>(조명 앞)에 놓아야 효과가 생겨요.</div>'}
+      ${modOptions(o)}
+      ${dirField(o)}${MOD_TIPS[o.kind] ? `<p class="hint">${MOD_TIPS[o.kind]}</p>` : ''}${actions}`;
+  } else if(o.type==='prop' && o.kind==='custom'){
+    h = `<h3>🔷 기타 소품</h3>
+      <div class="field"><div class="t">이름표</div><input type="text" data-f="label" value="${esc(o.label||'')}" maxlength="10" placeholder="예: 화분, 기둥, 자판기"></div>
+      <div class="field"><div class="t">모양</div><div class="opts g3">${SHAPES.map(([k,n]) => `<div class="opt ${k===(o.shape||'rect')?'sel':''}" data-pick="shape" data-v="${k}"><b>${n}</b></div>`).join('')}</div></div>
+      <div class="field"><div class="t">색</div><div class="swatches">${PROP_COLORS.map(([c,n]) => `<button class="sw ${c===o.color?'sel':''}" style="background:${c}" data-pick="color" data-v="${c}" title="${n}"></button>`).join('')}</div>
+        <label class="pick"><input type="color" data-f="color" value="${o.color || '#9aa5b1'}"> 🎨 직접 고르기</label></div>
+      <div class="field"><div class="t">가로 <span class="val">${o.w || 1}m</span></div><input type="range" min=".2" max="5" step=".1" data-f="w" data-unit="m" value="${o.w || 1}" style="width:100%"></div>
+      <div class="field"><div class="t">세로 <span class="val">${o.h || 1}m</span></div><input type="range" min=".2" max="5" step=".1" data-f="h" data-unit="m" value="${o.h || 1}" style="width:100%"></div>
+      ${dirField(o)}${actions}`;
+  } else if(o.type==='wall'){
+    h = `<h3>🧱 벽</h3><p class="hint">길이: <b>${Math.hypot(o.x2-o.x1,o.y2-o.y1).toFixed(1)}m</b><br>양 끝의 흰 동그라미를 끌면 길이와 방향이 바뀌어요.</p>${actions}`;
+  } else {
+    const nm = nameOf(o);
+    h = `<h3>${o.type==='door'?'🚪':o.type==='window'?'🪟':'🪑'} ${nm}</h3>
+      ${o.type==='prop' ? `<div class="field"><div class="t">이름표</div><input type="text" data-f="label" value="${esc(o.label||'')}" maxlength="10" placeholder="${nm}"></div>` : '<p class="hint">벽 위에 겹쳐 놓으면 벽이 뚫린 것처럼 보여요.</p>'}
+      ${dirField(o)}${actions}`;
+  }
+  P.innerHTML = h;
+}
+
+/* ================= 샷 리스트 ================= */
+const selectHTML = (field, list, cur) => `<select data-f="${field}">${list.map(([v,s]) => `<option value="${v}" ${v===cur?'selected':''}>${v} (${s})</option>`).join('')}</select>`;
+function renderShots(){
+  const tb = $('#shotBody'), crossed = crossedSet();
+  if(!S.order.length){ tb.innerHTML = `<tr><td colspan="7" class="empty">🎥 씬 ${esc(S.scene)}에 카메라를 놓으면 여기에 샷이 자동으로 추가돼요.</td></tr>`; return; }
+  tb.innerHTML = S.order.map((id, i) => { const c = byId(id); if(!c) return ''; const auto = autoTargets(c).join(', ');
+    return `<tr data-id="${id}" class="${sel.includes(id)?'sel':''}">
+      <td class="ord"><span class="grip" title="끌어서 순서 바꾸기">⠿</span><span class="num">${esc(S.scene)}-${i+1}</span><button data-act="up" ${i===0?'disabled':''} title="앞으로">▲</button> <button data-act="down" ${i===S.order.length-1?'disabled':''} title="뒤로">▼</button></td>
+      <td><div class="camcell"><b>${crossed.has(id)?'<span title="가상선을 넘었어요">⚠️</span> ':''}카메라 ${c.num}</b><select data-f="model">${Object.keys(CAMS).map(k => `<option ${k===c.model?'selected':''}>${k}</option>`).join('')}</select><select data-f="lens">${Object.entries(LENS).map(([k,L]) => `<option value="${k}" ${k===c.lens?'selected':''}>${L.label} · ${L.sub}</option>`).join('')}</select></div></td>
+      <td>${selectHTML('size', SIZES, c.size)}</td><td>${selectHTML('angle', ANGLES, c.angle)}</td><td>${selectHTML('move', MOVES, c.move)}</td>
+      <td><input data-f="target" value="${esc(c.target)}" placeholder="${auto ? '자동: '+esc(auto) : '예: 선빈'}"></td>
+      <td><input data-f="memo" value="${esc(c.memo)}" placeholder="메모"></td></tr>`; }).join('');
+}
+function renderTabs(){
+  $('#bDelScene').disabled = PJ.scenes.length < 2;
+  $('#sceneTabs').innerHTML = PJ.scenes.map((sc, i) => `<button class="tab ${i===PJ.cur?'on':''}" data-sc="${i}" title="눌러서 이 씬의 부감도와 샷 리스트 보기">🎬 씬 ${esc(sc.scene || '?')}${sc.place ? ' · ' + esc(sc.place) : ''} <span class="cnt">${sc.order.length}컷</span></button>`).join('');
+}
+function renderInfo(){
+  document.querySelectorAll('[data-info]').forEach(el => el.value = PJ.info[el.dataset.info] || '');
+  document.querySelectorAll('[data-sinfo]').forEach(el => el.value = S[el.dataset.sinfo] || '');
+}
+function renderAll(){ renderCanvas(); renderPanel(); renderShots(); renderTabs(); renderInfo(); updButtons(); }
+
+/* ================= 요소 추가 / 복제 / 삭제 ================= */
+function nextCamNum(){ return Math.max(0, ...S.items.filter(i => i.type==='camera').map(c => c.num)) + 1; }
+function addItem(type, kind, x, y){
+  const it = {id:uid(), type, kind:kind||'', x:f(x), y:f(y), rot:0};
+  if(type==='person'){ const n = persons().length; it.name = String.fromCharCode(65 + n%26); it.color = PCOLORS[n % PCOLORS.length]; it.path = []; }
+  if(type==='camera'){ Object.assign(it, {num:nextCamNum(), rot:-90, model:'Canon 90D', lens:'normal', size:'바스트샷', angle:'아이레벨', move:'고정', target:'', memo:'', path:[]}); S.order.push(it.id); }
+  if(type==='light'){ it.rot = -90; it.kind = LIGHTS[kind] ? kind : 'led'; it.memo = ''; it.temp = 5600; it.color = '#0a84ff'; it.cmode = 'rgb'; }
+  if(type==='prop') it.label = '';
+  if(type==='prop' && kind==='custom') Object.assign(it, {shape:'rect', color:'#9aa5b1', w:1, h:1});
+  if(type==='note') Object.assign(it, {text:'', color:'#fff3b0', tx:f(x+1.2), ty:f(y+1)});
+  if(type==='mod'){ it.rot = -90; if(kind==='gel') it.color = '#ff8a3d'; }
+  S.items.push(it); sel = [it.id]; commit(); renderAll();
+  if(type==='camera' && !crossedSet().has(it.id)) toast(`🎥 카메라 ${it.num}이(가) 샷 리스트에 추가됐어요`);
+  if(type==='note') setTimeout(() => { const t = $('#panel textarea'); if(t) t.focus(); }, 0);
+  if(type==='mod') toast(`${MODS[kind].ic} ${MODS[kind].n}을(를) 조명 앞(부채꼴 안)에 놓아 보세요`);
+}
+function duplicate(ids){
+  if(!ids.length) return; lastDup = Date.now(); drag = null;
+  const news = [];
+  ids.forEach(id => { const o = byId(id); if(!o) return; const c = JSON.parse(JSON.stringify(o)); c.id = uid();
+    if(c.type==='wall'){ c.x1 += .5; c.y1 += .5; c.x2 += .5; c.y2 += .5; S.walls.push(c); }
+    else { c.x += .5; c.y += .5; if(c.path) c.path = c.path.map(p => Object.assign({}, p, {x:p.x+.5, y:p.y+.5})); if(c.type==='note'){ c.tx += .5; c.ty += .5; }
+      if(c.type==='camera'){ c.num = nextCamNum(); S.order.push(c.id); }
+      if(c.type==='person'){ c.name = (c.name + '2').slice(0,10); }
+      S.items.push(c); }
+    news.push(c.id); });
+  sel = news; commit(); renderAll(); toast('📄 복제했어요');
+}
+function del(ids){
+  if(!ids.length) return;
+  S.items = S.items.filter(i => !ids.includes(i.id)); S.walls = S.walls.filter(w => !ids.includes(w.id));
+  S.order = S.order.filter(i => !ids.includes(i));
+  if(S.vline && (ids.includes(S.vline.a) || ids.includes(S.vline.b))) S.vline = null;
+  sel = []; commit(); renderAll();
+}
+
+/* ================= 모드 (벽 / 동선) ================= */
+function setMode(m){ const was = mode; mode = m; if(was && was.type==='path') commit(); renderBanner(); renderAll(); }
+function renderBanner(){
+  const b = $('#banner');
+  document.querySelector('.pitem[data-add="wall"]').classList.toggle('on', !!(mode && mode.type==='wall'));
+  if(!mode){ b.style.display = 'none'; return; }
+  b.style.display = 'flex';
+  b.innerHTML = mode.type==='wall'
+    ? `<span>🧱 <b>벽 그리기</b> · 작업판에서 끌어서 벽을 그려요</span><button class="primary" data-act="modeDone">✔ 완료</button>`
+    : `<span>✏️ <b>${esc(nameOf(byId(mode.id)))} 동선</b> · 지나갈 지점을 차례로 눌러요</span><button data-act="pathUndo">↩ 점 지우기</button><button class="primary" data-act="modeDone">✔ 완료</button>`;
+}
+function act(a){
+  const o = byId(sel[0]);
+  switch(a){
+    case 'modeDone': setMode(null); break;
+    case 'pathUndo': { const it = byId(mode && mode.id); if(it){ it.path.pop(); renderCanvas(); renderPanel(); } break; }
+    case 'pathStart': if(o){ sel = [o.id]; setMode({type:'path', id:o.id}); toast('작업판을 눌러 지나갈 지점을 찍어요'); } break;
+    case 'pathClear': if(o){ o.path = []; commit(); renderAll(); } break;
+    case 'dup': duplicate(sel); break;
+    case 'del': del(sel); break;
+    case 'rotL': if(o){ o.rot = norm(o.rot - 45); commit(); renderAll(); } break;
+    case 'rotR': if(o){ o.rot = norm(o.rot + 45); commit(); renderAll(); } break;
+    case 'vlineSet': { const a1 = $('#vA').value, b1 = $('#vB').value;
+      if(a1 === b1){ toast('서로 다른 두 인물을 골라 주세요', true); return; }
+      S.vline = {a:a1, b:b1}; commit(); renderAll(); toast('↔ 가상선을 그렸어요! 카메라는 선의 한쪽에만 두세요.'); break; }
+    case 'vlinePair': S.vline = {a:sel[0], b:sel[1]}; commit(); renderAll(); toast('↔ 가상선을 그렸어요! 카메라는 선의 한쪽에만 두세요.'); break;
+    case 'vlineOff': S.vline = null; commit(); renderAll(); break;
+    case 'sceneCopy': addScene(true); break;
+    case 'sceneDel': deleteScene(); break;
+  }
+}
+
+/* ================= 씬 (탭) ================= */
+function nextSceneNo(){ return Math.max(0, ...PJ.scenes.map(sc => parseInt(sc.scene, 10) || 0)) + 1; }
+function enterScene(){ S = PJ.scenes[PJ.cur]; sel = []; mode = null; drag = null; prevCrossed = crossedSet(); renderBanner(); fit(); renderAll();
+  setTimeout(() => { const t = $('#sceneTabs .tab.on'); if(t) t.scrollIntoView({inline:'nearest', block:'nearest'}); }, 0); }
+function switchScene(i){
+  if(i === PJ.cur || !PJ.scenes[i] || playing) return;
+  if(mode && mode.type==='path') commit();
+  PJ.cur = i; last = JSON.stringify(PJ); save(); enterScene();
+}
+function addScene(copy){
+  if(playing) return;
+  if(mode && mode.type==='path') commit();
+  const n = nextSceneNo();
+  const sc = copy ? Object.assign(JSON.parse(JSON.stringify(S)), {id:newId(), scene:String(n)}) : blankScene(n);
+  PJ.scenes.push(sc); PJ.cur = PJ.scenes.length - 1; enterScene(); commit();
+  toast(copy ? `📄 지금 씬을 복사해서 씬 ${n}을(를) 만들었어요` : `🎬 씬 ${n}을(를) 만들었어요. 새 작업판에 그려 보세요!`);
+}
+function deleteScene(){
+  if(PJ.scenes.length < 2){ toast('씬이 하나뿐이라 지울 수 없어요', true); return; }
+  if(!confirm(`씬 ${S.scene}을(를) 지울까요?\n(↩ 되돌리기로 복구할 수 있어요)`)) return;
+  PJ.scenes.splice(PJ.cur, 1); PJ.cur = Math.max(0, PJ.cur - 1); enterScene(); commit();
+}
+$('#sceneTabs').addEventListener('click', e => { const t = e.target.closest('[data-sc]'); if(t) switchScene(+t.dataset.sc); });
+$('#bAddScene').onclick = () => addScene(false);
+$('#bDelScene').onclick = () => deleteScene();
+
+/* ================= 창 접기 / 펼치기 ================= */
+let fold = {L:false, R:false, B:false}; try{ fold = Object.assign(fold, JSON.parse(localStorage.getItem(KEY+'-fold')) || {}); }catch(e){}
+function applyFold(){
+  ['L','R','B'].forEach(k => document.body.classList.toggle('fold'+k, !!fold[k]));
+  const bl = document.querySelector('[data-fold="L"]'), br = document.querySelector('[data-fold="R"]'), bb = $('#bFoldB');
+  bl.textContent = fold.L ? '▶' : '◀'; bl.title = fold.L ? '도구 상자 펼치기' : '도구 상자 접기';
+  br.textContent = fold.R ? '◀' : '▶'; br.title = fold.R ? '설정창 펼치기' : '설정창 접기';
+  bb.textContent = fold.B ? '▲' : '▼'; bb.title = fold.B ? '샷 리스트 펼치기' : '샷 리스트 접기';
+}
+function toggleFold(k){ fold[k] = !fold[k]; try{ localStorage.setItem(KEY+'-fold', JSON.stringify(fold)); }catch(e){} applyFold(); requestAnimationFrame(fit); }
+document.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => toggleFold(b.dataset.fold));
+$('#bFoldB').onclick = () => toggleFold('B');
+applyFold();
+
+/* ================= 작업판 조작 (마우스·터치) ================= */
+svg.addEventListener('pointerdown', e => {
+  if(playing || e.button === 2) return;
+  const w = toWorld(e); svg.setPointerCapture(e.pointerId);
+  if(mode && mode.type==='wall'){ const p = snapPt(w, .5); drag = {kind:'newwall', x1:p.x, y1:p.y, x2:p.x, y2:p.y}; return; }
+  if(mode && mode.type==='path'){ const it = byId(mode.id); const p = snapPt(w, .25); const pt = {x:p.x, y:p.y}; if(it.type==='camera') pt.rot = camPtRot(it, it.path.length-1); it.path.push(pt); renderCanvas(); renderPanel(); return; }
+  const t = e.target.closest('[data-role]'), role = t && t.dataset.role, id = t && t.dataset.id;
+  if(role==='rot'){ drag = {kind:'rot', id}; return; }
+  if(role==='wend'){ drag = {kind:'wend', id, end:t.dataset.end}; return; }
+  if(role==='prot'){ drag = {kind:'prot', id, i:+t.dataset.i}; return; }
+  if(role==='ntail'){ drag = {kind:'ntail', id}; return; }
+  if(role==='item' || role==='wall'){
+    const add = e.shiftKey || e.ctrlKey || e.metaKey || multi;
+    if(add) sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id];
+    else if(!sel.includes(id)) sel = [id];
+    const ids = sel.includes(id) ? sel.slice() : [id];
+    drag = {kind:'move', ids, anchor:id, start:w, moved:false,
+      orig: ids.map(i => { const o = byId(i); return o.type==='wall' ? {x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2} : {x:o.x, y:o.y}; })};
+    if(e.pointerType !== 'mouse'){ clearTimeout(lpTimer); lpTimer = setTimeout(() => { if(drag && !drag.moved && Date.now()-lastDup > 1500) duplicate([id]); }, 650); }
+    renderCanvas(); renderPanel(); renderShots(); return;
+  }
+  if(sel.length){ sel = []; renderAll(); }
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return; const w = toWorld(e);
+  if(drag.kind==='newwall'){ const p = snapPt(w, .5); drag.x2 = p.x; drag.y2 = p.y; renderCanvas(); return; }
+  if(drag.kind==='rot'){ const it = byId(drag.id); let a = Math.atan2(w.y-it.y, w.x-it.x)*180/Math.PI; if(snapOn) a = Math.round(a/15)*15; it.rot = norm(a); drag.moved = true; renderCanvas(); return; }
+  if(drag.kind==='prot'){ const it = byId(drag.id), p = it.path[drag.i]; let a = Math.atan2(w.y-p.y, w.x-p.x)*180/Math.PI; if(snapOn) a = Math.round(a/15)*15; p.rot = norm(a); drag.moved = true; renderCanvas(); return; }
+  if(drag.kind==='ntail'){ const it = byId(drag.id); it.tx = f(clamp(w.x, 0, S.W)); it.ty = f(clamp(w.y, 0, S.H)); drag.moved = true; renderCanvas(); return; }
+  if(drag.kind==='wend'){ const wl = byId(drag.id), p = snapPt(w, .5); wl['x'+drag.end] = p.x; wl['y'+drag.end] = p.y; drag.moved = true; renderCanvas(); return; }
+  if(drag.kind==='move'){
+    let dx = w.x - drag.start.x, dy = w.y - drag.start.y;
+    if(!drag.moved && Math.hypot(dx,dy) < .1) return;
+    drag.moved = true; clearTimeout(lpTimer);
+    if(snapOn){ const ao = drag.orig[drag.ids.indexOf(drag.anchor)], st = byId(drag.anchor).type==='wall' ? .5 : .25;
+      const bx = ao.x ?? ao.x1, by = ao.y ?? ao.y1;
+      dx = Math.round((bx+dx)/st)*st - bx; dy = Math.round((by+dy)/st)*st - by; }
+    drag.ids.forEach((id,k) => { const o = byId(id), r = drag.orig[k];
+      if(o.type==='wall'){ o.x1 = f(r.x1+dx); o.y1 = f(r.y1+dy); o.x2 = f(r.x2+dx); o.y2 = f(r.y2+dy); }
+      else { o.x = f(clamp(r.x+dx, 0, S.W)); o.y = f(clamp(r.y+dy, 0, S.H)); } });
+    renderCanvas();
+  }
+});
+function endDrag(){
+  clearTimeout(lpTimer); if(!drag) return; const d = drag; drag = null;
+  if(d.kind==='newwall'){ if(Math.hypot(d.x2-d.x1, d.y2-d.y1) >= .4){ S.walls.push({id:uid(), type:'wall', x1:d.x1, y1:d.y1, x2:d.x2, y2:d.y2}); commit(); } renderCanvas(); return; }
+  if(d.moved){ commit(); renderPanel(); renderShots(); }
+  renderCanvas();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('contextmenu', e => {
+  e.preventDefault(); if(playing || mode) return;
+  const t = e.target.closest('[data-role="item"],[data-role="wall"]');
+  if(t && Date.now()-lastDup > 1500) duplicate([t.dataset.id]);
+});
+
+/* ================= 도구 상자 끌어다 놓기 ================= */
+const ghost = $('#ghost');
+document.querySelectorAll('.pitem').forEach(b => {
+  if(!b.title) b.title = '끌어다 놓거나, 눌러서 가운데에 추가';
+  b.addEventListener('pointerdown', e => { if(playing) return; e.preventDefault(); b.setPointerCapture(e.pointerId); pd = {b, x:e.clientX, y:e.clientY, moved:false}; });
+  b.addEventListener('pointermove', e => {
+    if(!pd || pd.b !== b) return;
+    if(!pd.moved && Math.hypot(e.clientX-pd.x, e.clientY-pd.y) > 6 && b.dataset.add !== 'wall'){ pd.moved = true; ghost.textContent = b.querySelector('.ic').textContent; ghost.style.display = 'block'; }
+    if(pd.moved){ ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; }
+  });
+  b.addEventListener('pointerup', e => {
+    if(!pd || pd.b !== b) return; const was = pd; pd = null; ghost.style.display = 'none';
+    const add = b.dataset.add, kind = b.dataset.kind;
+    if(add==='wall'){ setMode(mode && mode.type==='wall' ? null : {type:'wall'}); return; }
+    if(mode) setMode(null);
+    let pos;
+    if(was.moved){ const r = $('#stageWrap').getBoundingClientRect(), sr = svg.getBoundingClientRect();
+      if(e.clientX < Math.max(r.left,sr.left) || e.clientX > Math.min(r.right,sr.right) || e.clientY < Math.max(r.top,sr.top) || e.clientY > Math.min(r.bottom,sr.bottom)) return;
+      pos = toWorld(e); }
+    else pos = viewCenter();
+    pos = snapPt(pos, .25); addItem(add, kind, pos.x, pos.y);
+  });
+  b.addEventListener('pointercancel', () => { pd = null; ghost.style.display = 'none'; });
+});
+function viewCenter(){
+  const r = $('#stageWrap').getBoundingClientRect(), p = toWorldXY(r.left + r.width/2, r.top + r.height/2), k = (S.items.length % 5) * .3;
+  return {x:clamp(p.x+k, .5, S.W-.5), y:clamp(p.y+k, .5, S.H-.5)};
+}
+
+/* ================= 설정창 · 샷 리스트 이벤트 ================= */
+function setField(el){
+  const fld = el.dataset.f; if(!fld) return null;
+  const row = el.closest('tr[data-id]'), o = byId(row ? row.dataset.id : sel[0]); if(!o) return null;
+  o[fld] = NUMF.includes(fld) ? +el.value : el.value; return o;
+}
+$('#panel').addEventListener('click', e => {
+  const pk = e.target.closest('[data-pick]');
+  if(pk){ const o = byId(sel[0]); if(!o) return; const k = pk.dataset.pick; o[k] = k==='temp' ? +pk.dataset.v : pk.dataset.v; commit(); renderAll(); return; }
+  const b = e.target.closest('[data-act]'); if(b) act(b.dataset.act);
+});
+$('#panel').addEventListener('input', e => {
+  if(e.target.dataset.scene) return;
+  if(setField(e.target)){ if(e.target.type==='range'){ const v = e.target.closest('.field').querySelector('.val'); if(v) v.textContent = e.target.value + (e.target.dataset.unit || '°'); } renderCanvas(); renderShots(); }
+});
+$('#panel').addEventListener('change', e => {
+  const k = e.target.dataset.scene;
+  if(k){ S[k] = clamp(Math.round(+e.target.value) || 10, 4, 40); commit(); fit(); renderAll(); return; }
+  if(e.target.dataset.f){ commit(); if(['rot','temp','color','w','h','dollyDist'].includes(e.target.dataset.f)) renderPanel(); }
+});
+$('#banner').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if(b) act(b.dataset.act); });
+
+const tbody = $('#shotBody');
+tbody.addEventListener('input', e => { if(setField(e.target)){ renderCanvas(); renderPanel(); } });
+tbody.addEventListener('change', e => { if(e.target.dataset.f) commit(); });
+tbody.addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]'); if(!tr) return; const id = tr.dataset.id;
+  const ud = e.target.closest('[data-act]');
+  if(ud){ const i = S.order.indexOf(id), j = ud.dataset.act==='up' ? i-1 : i+1; if(j < 0 || j >= S.order.length) return;
+    [S.order[i], S.order[j]] = [S.order[j], S.order[i]]; commit(); renderShots(); return; }
+  if(e.target.closest('input,select')){ if(!(sel.length===1 && sel[0]===id)){ sel = [id]; renderCanvas(); renderPanel(); tbody.querySelectorAll('tr').forEach(r => r.classList.toggle('sel', r.dataset.id===id)); } return; }
+  sel = [id]; renderAll();
+});
+let dragRow = null;
+tbody.addEventListener('pointerdown', e => { const g = e.target.closest('.grip'); if(g) g.closest('tr').draggable = true; });
+tbody.addEventListener('dragstart', e => { const tr = e.target.closest('tr'); dragRow = tr.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragRow); tr.classList.add('dragging'); });
+tbody.addEventListener('dragover', e => { if(!dragRow) return; e.preventDefault(); const tr = e.target.closest('tr');
+  tbody.querySelectorAll('tr').forEach(r => r.classList.toggle('over', r === tr && tr.dataset.id !== dragRow)); });
+tbody.addEventListener('drop', e => { e.preventDefault(); const tr = e.target.closest('tr[data-id]'); if(!dragRow || !tr) return;
+  const from = S.order.indexOf(dragRow), to = S.order.indexOf(tr.dataset.id);
+  if(from > -1 && to > -1 && from !== to){ S.order.splice(from, 1); S.order.splice(to, 0, dragRow); commit(); }
+  dragRow = null; renderShots(); });
+tbody.addEventListener('dragend', () => { dragRow = null; renderShots(); });
+
+document.querySelectorAll('[data-info]').forEach(el => {
+  el.addEventListener('input', () => { PJ.info[el.dataset.info] = el.value; });
+  el.addEventListener('change', commit);
+});
+document.querySelectorAll('[data-sinfo]').forEach(el => {
+  el.addEventListener('input', () => { S[el.dataset.sinfo] = el.value; renderTabs(); if(el.dataset.sinfo==='scene'){ renderShots(); renderPanel(); } });
+  el.addEventListener('change', () => {
+    if(el.dataset.sinfo==='scene'){ const v = el.value.trim();
+      if(!v){ S.scene = String(nextSceneNo()); renderAll(); }
+      else if(PJ.scenes.some(sc => sc !== S && sc.scene === v)) toast(`⚠️ 씬 ${v}이(가) 이미 있어요. 다른 번호를 써 주세요.`, true); }
+    commit();
+  });
+});
+
+/* ================= 재생 ================= */
+function play(){
+  if(playing) return;
+  const movers = S.items.filter(i => (i.path && i.path.length) || (i.type==='camera' && (i.move==='팬' || i.move==='줌' || i.move==='달리')));
+  if(!movers.length){ toast('움직일 것이 없어요. 인물이나 카메라를 고르고 [✏️ 동선 그리기]를 먼저 해 보세요.', true); return; }
+  if(mode) setMode(null);
+  playing = true; updButtons(); const t0 = performance.now(), D = 3000;
+  const frame = now => {
+    const t = Math.min(1, (now - t0) / D), anim = {};
+    movers.forEach(it => { const p = {};
+      if(it.path && it.path.length){ const q = alongPath([{x:it.x,y:it.y}, ...it.path], t); p.x = q.x; p.y = q.y; if(it.type==='person' && q.ang !== null) p.rot = q.ang;
+        if(it.type==='camera'){ const A = [it.rot, ...it.path.map((_, k) => camPtRot(it, k))]; p.rot = lerpAng(A[q.i], A[Math.min(q.i+1, A.length-1)], q.r); } }
+      else if(it.type==='camera' && it.move==='달리'){ const a = it.rot*Math.PI/180, d = (it.dollyDist || 1.5) * t * (it.dolly==='out' ? -1 : 1); p.x = it.x + Math.cos(a)*d; p.y = it.y + Math.sin(a)*d; }
+      if(it.type==='camera'){ if(it.move==='팬') p.rot = (p.rot ?? it.rot) + Math.sin(t*Math.PI*2)*30; if(it.move==='줌') p.fov = LENS[it.lens].fov * (1 - .6*t); }
+      anim[it.id] = p; });
+    svg.innerHTML = svgMarkup({anim});
+    if(t < 1) requestAnimationFrame(frame);
+    else setTimeout(() => { playing = false; renderCanvas(); updButtons(); }, 600);
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ================= 확대 / 축소 ================= */
+function applyZoom(){ svg.setAttribute('width', Math.round(S.W*ppm)); svg.setAttribute('height', Math.round(S.H*ppm)); }
+function fit(){ const w = $('#stageWrap'); ppm = Math.max(15, Math.min((w.clientWidth-40)/S.W, (w.clientHeight-40)/S.H)); applyZoom(); }
+function zoom(k){ ppm = clamp(ppm*k, 15, 300); applyZoom(); }
+$('#stageWrap').addEventListener('wheel', e => { if(e.ctrlKey){ e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1/1.15); } }, {passive:false});
+
+/* ================= 내보내기 ================= */
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function fname(ext, withScene){ const clean = t => String(t).replace(/[\\/:*?"<>|\s]/g, '_');
+  return `부감도_${clean(PJ.info.title || '제목없음')}${withScene && S.scene ? '_씬' + clean(S.scene) : ''}.${ext}`; }
+function exportPNG(){
+  const sc = clamp(1400 / S.W, 80, 160), W = Math.round(S.W*sc), H = Math.round(S.H*sc), head = 130;
+  const xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.W} ${S.H}" width="${W}" height="${H}">${svgMarkup({clean:true})}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H + head; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#1f2933'; g.font = 'bold 40px "Malgun Gothic", sans-serif';
+    g.fillText(`${PJ.info.title || '제목 없음'}  ·  씬 ${S.scene || '-'}`, 30, 58);
+    g.fillStyle = '#5f6b7a'; g.font = '26px "Malgun Gothic", sans-serif';
+    g.fillText(`장소: ${S.place || '-'}    작성자: ${PJ.info.author || '-'}    카메라 ${S.order.length}대 · 격자 1칸 = 1m`, 30, 104);
+    g.drawImage(img, 0, head);
+    cv.toBlob(b => { download(b, fname('png', true)); toast('🖼 이미지로 저장했어요'); }, 'image/png');
+  };
+  img.onerror = () => toast('이미지 저장에 실패했어요', true);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+function doPrint(){
+  const keep = S; let html = '';
+  PJ.scenes.forEach(sc => { S = sc;
+    const rows = S.order.map((id,i) => { const c = byId(id); if(!c) return ''; const L = LENS[c.lens];
+      return `<tr><td>${esc(S.scene)}-${i+1}</td><td>카메라 ${c.num}</td><td>${esc(c.model)}</td><td>${L.label}(${L.sub})</td><td>${esc(c.size)}</td><td>${esc(c.angle)}</td><td>${esc(moveLabel(c))}</td><td>${esc(c.target || autoTargets(c).join(', '))}</td><td>${esc(c.memo)}</td></tr>`; }).join('');
+    html += `<section class="pg"><div class="ph"><h1>🎬 ${esc(PJ.info.title || '제목 없음')} · 씬 ${esc(S.scene || '-')}</h1><div class="meta">장소: ${esc(S.place || '-')} &nbsp; 작성자: ${esc(PJ.info.author || '-')} &nbsp; (격자 1칸 = 1m)</div></div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.W} ${S.H}">${svgMarkup({clean:true})}</svg>
+      <table><thead><tr><th>컷</th><th>카메라</th><th>기종</th><th>렌즈</th><th>샷 크기</th><th>앵글</th><th>무빙</th><th>촬영 대상</th><th>메모</th></tr></thead><tbody>${rows || '<tr><td colspan="9">카메라가 없어요</td></tr>'}</tbody></table></section>`;
+  });
+  S = keep; $('#printArea').innerHTML = html;
+  toast(`🖨 씬 ${PJ.scenes.length}개를 한 장씩 인쇄해요`);
+  setTimeout(() => window.print(), 50);
+}
+
+/* ================= 예시 장면 ================= */
+function example(name){
+  const s = blankScene(1); let n = 1; const id = () => 'i' + (n++);
+  const Wl = (x1,y1,x2,y2) => s.walls.push({id:id(), type:'wall', x1,y1,x2,y2});
+  const Pr = (kind,x,y,rot=0) => s.items.push({id:id(), type:'prop', kind, x, y, rot, label:''});
+  const Op = (type,x,y,rot=0) => s.items.push({id:id(), type, kind:'', x, y, rot});
+  const Li = (kind,x,y,rot,memo,temp=5600,color='#0a84ff') => s.items.push({id:id(), type:'light', kind, x, y, rot, memo, temp, color, cmode:'rgb'});
+  const Pe = (name,color,x,y,rot,path=[]) => { const it = {id:id(), type:'person', kind:'', name, color, x, y, rot, path}; s.items.push(it); return it.id; };
+  const Ca = (num,x,y,rot,model,lens,size,angle,move,memo,path=[]) => { const it = {id:id(), type:'camera', kind:'', num, x, y, rot, model, lens, size, angle, move, target:'', memo, path}; s.items.push(it); s.order.push(it.id); };
+  if(name==='classroom'){
+    s.title = '예시: 교실 대화'; s.place = '교실';
+    Wl(.5,.5,9.5,.5); Wl(9.5,.5,9.5,7.5); Wl(9.5,7.5,.5,7.5); Wl(.5,7.5,.5,.5);
+    Op('door', 8.3, 7.5); [2.5,5,7.5].forEach(x => Op('window', x, .5));
+    Pr('lectern', 5, 1.4);
+    [[1.8,2.6],[8.2,2.6],[1.5,6.2],[8.5,6.2]].forEach(([x,y]) => { Pr('desk', x, y); Pr('chair', x, y+.6, 180); });
+    const a = Pe('선빈', PCOLORS[0], 4, 4.2, 0), b = Pe('한솔', PCOLORS[1], 6, 4.2, 180);
+    Li('amaran', 6.4, 2.6, 135, '키라이트', 3200); Li('tube', 8.4, 1.4, 135, '배경 분위기', 5600, '#af52de');
+    Ca(1, 5, 7, -90, 'Sony A7', 'wide', '풀샷', '아이레벨', '고정', '두 사람 전체 모습 (마스터 샷)');
+    Ca(2, 2.8, 4.9, -12, 'Canon 90D', 'tele', '바스트샷', '아이레벨', '고정', '선빈 어깨 너머로 한솔');
+    Ca(3, 7.2, 4.9, 192, 'Canon 90D', 'tele', '바스트샷', '아이레벨', '고정', '한솔 어깨 너머로 선빈');
+    s.vline = {a, b};
+  } else {
+    s.title = '예시: 복도 산책'; s.place = '2층 복도';
+    Wl(0,2.5,10,2.5); Wl(0,5.5,10,5.5);
+    for(let k=0;k<8;k++) Pr('locker', 1 + k*.95, 2.8);
+    Op('window', 3, 5.5); Op('window', 7, 5.5);
+    Pe('선빈', PCOLORS[0], 1.2, 4, 0, [{x:5,y:4},{x:8.8,y:4}]);
+    Ca(1, 2.4, 4.9, -143, '스마트폰', 'normal', '웨이스트샷', '아이레벨', '트래킹', '짐벌로 앞에서 뒷걸음질하며 따라가기', [{x:9.6,y:4.9}]);
+    Ca(2, 9.4, 3.6, 180, 'Canon 90D', 'tele', '풀샷', '아이레벨', '줌', '복도 끝에서 걸어오는 모습, 천천히 줌 인');
+  }
+  s.seq = n; return s;
+}
+
+/* ================= 사용법 안내 ================= */
+const TOUR = [
+  {el:'#palette', t:'① 공간 만들기', d:'<b>🧱 벽 그리기</b>를 누르고 작업판에서 끌어 벽을 그려요.<br>문·창문·가구는 <b>끌어다 놓으면</b> 돼요.'},
+  {el:'#center', t:'② 인물·카메라·조명 놓기', d:'🧍 인물, 🎥 카메라, 💡 조명을 끌어다 놓고 <b>파란 손잡이</b>를 돌려 방향을 정해요.<br>카메라 앞 <b>부채꼴</b>이 화면에 찍히는 범위예요.'},
+  {el:'#shots', t:'③ 샷 리스트 · 씬 나누기', d:'카메라를 놓으면 아래 표가 <b>자동으로</b> 채워져요.<br>장면이 바뀌면 <b>＋ 새 씬</b>을 눌러 씬별로 나눠 그려요!'}
+];
+function tour(i = 0){
+  const spot = $('#tourSpot'), box = $('#tourBox');
+  if(i >= TOUR.length){ spot.style.display = box.style.display = 'none'; try{ localStorage.setItem(KEY+'-tour','1'); }catch(e){} return; }
+  const st = TOUR[i], r = $(st.el).getBoundingClientRect();
+  Object.assign(spot.style, {display:'block', left:r.left+4+'px', top:r.top+4+'px', width:r.width-8+'px', height:r.height-8+'px'});
+  box.innerHTML = `<h4>${st.t} <span style="color:#9aa5b1;font-size:15px">(${i+1}/3)</span></h4><div>${st.d}</div><div class="row"><button data-t="skip">건너뛰기</button><button class="primary" data-t="next">${i===TOUR.length-1 ? '시작하기!' : '다음 ▶'}</button></div>`;
+  box.style.display = 'block';
+  const bw = 340, bh = box.offsetHeight; let x, y;
+  if(i===0){ x = r.right + 16; y = r.top + 40; } else if(i===1){ x = r.left + r.width/2 - bw/2; y = r.top + r.height/2 - bh/2; } else { x = innerWidth/2 - bw/2; y = r.top - bh - 16; }
+  box.style.left = clamp(x, 10, innerWidth - bw - 10) + 'px'; box.style.top = Math.max(10, y) + 'px';
+  box.onclick = e => { const t = e.target.dataset.t; if(t==='next') tour(i+1); if(t==='skip') tour(99); };
+}
+
+/* ================= 상단 버튼 ================= */
+let toastT;
+function toast(msg, warn){ const t = $('#toast'); t.textContent = msg; t.classList.toggle('warn', !!warn); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+$('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
+$('#bZoomIn').onclick = () => zoom(1.2); $('#bZoomOut').onclick = () => zoom(1/1.2); $('#bFit').onclick = fit;
+$('#bSnap').onclick = () => { snapOn = !snapOn; try{ localStorage.setItem(KEY+'-snap', snapOn ? '1' : '0'); }catch(e){} updButtons(); toast(snapOn ? '🧲 격자 맞춤 켜짐' : '격자 맞춤 꺼짐 (자유롭게 놓기)'); };
+$('#bMulti').onclick = () => { multi = !multi; updButtons(); toast(multi ? '☑ 누르는 것마다 함께 선택돼요' : '여러 개 선택 꺼짐'); };
+$('#bPlay').onclick = play;
+$('#bExample').onchange = e => { const v = e.target.value; e.target.value = ''; if(!v) return;
+  if((S.items.length || S.walls.length) && !confirm(`예시를 불러오면 지금 씬 ${S.scene}의 작업판이 바뀌어요.\n(↩ 되돌리기로 다시 돌아올 수 있어요) 불러올까요?`)) return;
+  const ex = example(v); ex.id = S.id; ex.scene = S.scene; if(!PJ.info.title) PJ.info.title = ex.title; delete ex.title;
+  PJ.scenes[PJ.cur] = ex; enterScene(); commit(); toast('📂 예시를 불러왔어요. ▶ 재생도 눌러 보세요!'); };
+$('#bNew').onclick = () => { if(!confirm('작품 전체를 새로 만들까요? 모든 씬이 지워져요.\n(↩ 되돌리기로 다시 불러올 수 있어요)')) return; PJ = blankProject(); enterScene(); commit(); };
+$('#bSave').onclick = () => { download(new Blob([JSON.stringify(PJ, null, 1)], {type:'application/json'}), fname('json', false)); toast('💾 파일로 저장했어요. 이 파일을 과제로 제출하세요!'); };
+$('#bLoad').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => { const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ const d = migrate(JSON.parse(rd.result)); if(!d) throw 0;
+      PJ = d; enterScene(); commit(); toast(`📁 파일을 불러왔어요 (씬 ${PJ.scenes.length}개)`); }
+    catch(err){ toast('이 프로그램에서 저장한 파일이 아니에요', true); } };
+  rd.readAsText(file); };
+$('#bPng').onclick = exportPNG; $('#bPrint').onclick = doPrint; $('#bHelp').onclick = () => tour(0);
+
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName, typing = tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA', mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if(mod && k==='z' && !typing){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if(mod && k==='y' && !typing){ e.preventDefault(); redo(); return; }
+  if(typing || playing) return;
+  if(e.key==='Delete' || e.key==='Backspace'){ if(sel.length){ e.preventDefault(); del(sel); } return; }
+  if(mod && k==='d'){ e.preventDefault(); duplicate(sel); return; }
+  if(e.key==='Escape'){ if(mode) setMode(null); else if(sel.length){ sel = []; renderAll(); } return; }
+  if(e.key==='Enter' && mode) setMode(null);
+});
+window.addEventListener('resize', () => { if(!$('#tourBox').style.display || $('#tourBox').style.display==='none') return; tour(0); });
+
+/* ================= 제출하기 ================= */
+const API = String(window.SHOTPLAN_API || '').trim();
+const STU_KEY = KEY + '-student';
+const subWrap = $('#subWrap'), subBox = $('#subBox');
+let subState = {asg:[], busy:false};
+const apiReady = () => /^https?:\/\/\S+$/.test(API) && !API.includes('여기에');
+async function apiGet(params){ const r = await fetch(API + '?' + new URLSearchParams(params)); return r.json(); }
+async function apiPost(body){ const r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}); return r.json(); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function closeSubmit(){ if(subState.busy) return; subWrap.classList.remove('show'); }
+function stuInfo(){
+  let v = {}; try{ v = JSON.parse(localStorage.getItem(STU_KEY)) || {}; }catch(e){}
+  if(!v.sid){ const m = /(\d{5})\s*(\S.*)?/.exec(PJ.info.author || ''); if(m){ v.sid = m[1]; v.name = v.name || (m[2] || '').trim(); } }
+  return v;
+}
+function subSummary(){
+  const cuts = PJ.scenes.reduce((n, sc) => n + sc.order.length, 0), warns = [];
+  if(!PJ.scenes.some(sc => sc.items.length || sc.walls.length)) return {cuts, block:'아직 작업판에 그린 것이 없어요. 부감도를 먼저 그려 주세요.'};
+  if(!String(PJ.info.title || '').trim()) warns.push('작품명이 비어 있어요. (맨 위 작품명 칸)');
+  PJ.scenes.forEach(sc => { if(!sc.order.length) warns.push(`씬 ${esc(sc.scene || '?')}에 카메라가 없어요.`); });
+  return {cuts, warns};
+}
+async function openSubmit(){
+  if(playing) return;
+  if(!apiReady()){ toast('제출 주소가 아직 설정되지 않았어요. 선생님께 알려 주세요.', true); return; }
+  if(mode) setMode(null);
+  subWrap.classList.add('show');
+  subBox.innerHTML = `<h3>📤 부감도 제출하기</h3><p class="hint">⏳ 과제 목록을 불러오는 중이에요…</p>`;
+  try{
+    const r = await apiGet({action:'assignments'});
+    if(!r.ok) throw new Error(r.error || '');
+    subState.asg = r.assignments || [];
+    renderSubmitForm();
+  }catch(e){
+    subBox.innerHTML = `<h3>📤 부감도 제출하기</h3><p class="suberr">과제 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>
+      <div class="row end"><button data-s="close">닫기</button><button class="primary" data-s="reopen">다시 시도</button></div>`;
+  }
+}
+function renderSubmitForm(err){
+  const st = stuInfo(), sum = subSummary(), A = subState.asg;
+  const keepAsg = subState.pick;
+  const opts = A.map(a => `<option value="${esc(a.name)}" ${a.name===keepAsg?'selected':''}>${esc(a.name)}${a.deadlineText ? ' · 마감 ' + esc(a.deadlineText) : ''}${a.past ? ' (마감 지남 · 지각 제출)' : ''}</option>`).join('');
+  subBox.innerHTML = `<h3>📤 부감도 제출하기</h3>
+    ${err ? `<p class="suberr">⚠ ${esc(err)}</p>` : ''}
+    ${A.length ? `<div class="field"><div class="t">과제</div><select id="subAsg">${opts}</select></div>` : '<p class="suberr">지금 제출할 수 있는 과제가 없어요. 선생님께 여쭤보세요.</p>'}
+    <div class="two">
+      <div class="field"><div class="t">학번</div><input type="text" id="subSid" inputmode="numeric" maxlength="5" placeholder="예: 20315" value="${esc(st.sid || '')}"></div>
+      <div class="field"><div class="t">이름</div><input type="text" id="subName" maxlength="20" placeholder="예: 선빈" value="${esc(st.name || '')}"></div>
+    </div>
+    <div class="subsum"><b>🎬 ${esc(PJ.info.title || '(작품명 없음)')}</b><br>씬 ${PJ.scenes.length}개 · 컷 ${sum.cuts}개
+      ${sum.block ? `<br><span class="w">⚠ ${sum.block}</span>` : (sum.warns.length ? '<br>' + sum.warns.map(w => `<span class="w">⚠ ${w}</span>`).join('<br>') : '<br>✔ 제출할 준비가 됐어요!')}</div>
+    <p class="hint">제출한 뒤에도 고쳐서 <b>다시 제출</b>할 수 있어요. 선생님은 가장 마지막에 낸 것을 먼저 봐요.</p>
+    <div class="row end"><button data-s="close">취소</button><button class="primary" data-s="send" ${!A.length || sum.block ? 'disabled' : ''}>📤 제출</button></div>`;
+  const first = !st.sid ? '#subSid' : !st.name ? '#subName' : null;
+  if(first) setTimeout(() => { const el = $(first); if(el) el.focus(); }, 0);
+}
+function sceneImage(sc, maxW, who){
+  return new Promise((resolve, reject) => {
+    const keep = S; let xml, Wd, Hd;
+    try{ S = sc; const scale = maxW / S.W; Wd = Math.round(S.W*scale); Hd = Math.round(S.H*scale);
+      xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.W} ${S.H}" width="${Wd}" height="${Hd}">${svgMarkup({clean:true})}</svg>`; }
+    finally{ S = keep; }
+    const img = new Image(), head = 96;
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd + head; const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = '#1f2933'; g.font = 'bold 30px "Malgun Gothic", sans-serif';
+      g.fillText(`${PJ.info.title || '제목 없음'}  ·  씬 ${sc.scene || '-'}`, 24, 42);
+      g.fillStyle = '#5f6b7a'; g.font = '20px "Malgun Gothic", sans-serif';
+      g.fillText(`장소: ${sc.place || '-'}    작성자: ${PJ.info.author || who || '-'}    컷 ${sc.order.length}개 · 격자 1칸 = 1m`, 24, 78);
+      g.drawImage(img, 0, head); resolve(cv);
+    };
+    img.onerror = () => reject(new Error('그림 만들기 실패'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  });
+}
+function thumbOf(cv){ const w = 360, h = Math.round(cv.height * w / cv.width), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(cv, 0, 0, w, h); return t.toDataURL('image/jpeg', .72); }
+async function sendSubmit(){
+  const asg = $('#subAsg') && $('#subAsg').value, sid = $('#subSid').value.trim(), name = $('#subName').value.trim();
+  subState.pick = asg;
+  try{ localStorage.setItem(STU_KEY, JSON.stringify({sid, name})); }catch(e){}
+  if(!/^\d{5}$/.test(sid)) return renderSubmitForm('학번은 숫자 5자리로 적어 주세요. (예: 20315)');
+  if(!name) return renderSubmitForm('이름을 적어 주세요.');
+  subState.busy = true;
+  const step = t => subBox.innerHTML = `<h3>📤 부감도 제출하기</h3><div class="subbig">⏳</div><p class="subcenter">${t}<br><small class="hint">창을 닫지 말고 잠시만 기다려 주세요.</small></p>`;
+  let result = null, lastErr = '';
+  try{
+    step('부감도 그림을 만드는 중이에요…');
+    const images = []; let thumb = '';
+    for(let i=0; i<PJ.scenes.length; i++){ const cv = await sceneImage(PJ.scenes[i], 1200, sid + ' ' + name);
+      images.push({scene: PJ.scenes[i].scene || String(i+1), data: cv.toDataURL('image/png')}); if(i===0) thumb = thumbOf(cv); }
+    const body = {action:'submit', assignment:asg, sid, name, project: JSON.parse(JSON.stringify(PJ)), images, thumb};
+    for(let k=0; k<3 && !result; k++){
+      step(k ? `다시 보내는 중이에요… (${k+1}번째)` : '선생님께 보내는 중이에요…');
+      try{ const r = await apiPost(body); if(r.ok) result = r; else { lastErr = r.error || ''; break; } }
+      catch(e){ lastErr = '인터넷 연결이 불안정해요.'; if(k < 2) await wait(1500 * (k+1)); }
+    }
+  }catch(e){ lastErr = e.message; }
+  subState.busy = false;
+  if(result){
+    subBox.innerHTML = `<div class="subbig">✅</div><h3 class="subcenter">제출 완료!</h3>
+      <div class="subsum subcenter"><b>${esc(asg)}</b><br>${esc(sid)} ${esc(name)} · ${esc(result.time)}<br>${result.version > 1 ? `${result.version}번째 제출이에요 (가장 최근 것으로 바뀌었어요)` : '첫 번째 제출이에요'}${result.late ? '<br><span class="w">⏰ 마감이 지나서 지각으로 제출됐어요.</span>' : ''}</div>
+      <div class="row end"><button class="primary" data-s="close">닫기</button></div>`;
+    toast('✅ 제출했어요!');
+  } else {
+    subBox.innerHTML = `<div class="subbig">😢</div><h3 class="subcenter">제출하지 못했어요</h3>
+      <p class="suberr subcenter">${esc(lastErr || '알 수 없는 문제가 생겼어요.')}</p>
+      <p class="hint subcenter">계속 안 되면 <b>💾 파일 저장</b>으로 저장해서 선생님께 따로 보내 주세요.</p>
+      <div class="row end"><button data-s="save">💾 파일 저장</button><button class="primary" data-s="retry">다시 시도</button></div>`;
+  }
+}
+$('#bSubmit').onclick = openSubmit;
+subWrap.addEventListener('click', e => {
+  if(e.target === subWrap){ closeSubmit(); return; }
+  const b = e.target.closest('[data-s]'); if(!b || b.disabled) return;
+  const s = b.dataset.s;
+  if(s==='close') closeSubmit();
+  if(s==='reopen') openSubmit();
+  if(s==='send') sendSubmit();
+  if(s==='retry') renderSubmitForm();
+  if(s==='save') $('#bSave').click();
+});
+subBox.addEventListener('change', e => { if(e.target.id==='subAsg') subState.pick = e.target.value; });
+subBox.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ const b = subBox.querySelector('[data-s="send"]'); if(b && !b.disabled) sendSubmit(); } });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && subWrap.classList.contains('show')){ e.stopImmediatePropagation(); closeSubmit(); } }, true);
+
+/* ================= 시작 ================= */
+prevCrossed = crossedSet();
+fit(); renderAll();
+try{ if(!localStorage.getItem(KEY+'-tour')) setTimeout(() => tour(0), 300); }catch(e){}
+</script>
+</body>
+</html>

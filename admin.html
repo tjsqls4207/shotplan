@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>부감도 제출함 (선생님용)</title>
+<style>
+:root{--bg:#f4f6f9;--line:#dde2e8;--text:#1f2933;--sub:#5f6b7a;--accent:#2f6fed;--soft:#e8f0ff;--danger:#e5484d;--ok:#12a594}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;word-break:keep-all;overflow-wrap:break-word;color:var(--text);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:42px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover:not(:disabled){background:#eef2f7}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){background:#2459c9}
+button:disabled{opacity:.35;cursor:default}
+input,select{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+a{color:var(--accent)}
+.hint{color:var(--sub);line-height:1.55}
+/* 로그인 */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{background:#fff;border-radius:16px;padding:28px 26px;width:380px;max-width:100%;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+#login h1{font-size:22px;margin:0 0 6px}
+#login input{width:100%;margin:14px 0 10px}
+#login button{width:100%}
+#loginErr{color:#b4232a;font-weight:700;min-height:22px;margin-top:8px}
+/* 본문 */
+#app{display:none}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;margin-right:8px}
+header .spacer{flex:1}
+#summary{padding:12px 16px 0;line-height:1.7}
+#summary .chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 12px;margin:2px 4px 2px 0}
+#summary .chip.ok{border-color:#b7e4c7;background:#ecfbf1;color:#1b7a43}
+#summary .chip.warn{border-color:#f5c2c4;background:#fff1f1;color:#b4232a}
+#missing{color:#b4232a;margin-top:4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:14px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.1);transform:translateY(-2px)}
+.card .th{aspect-ratio:4/3;background:#eef1f5 center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#9aa5b1;font-size:14px}
+.card .bd{padding:10px 12px 12px;line-height:1.45}
+.card .nm{font-weight:800;font-size:17px}
+.card .tt{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .mt{color:var(--sub);font-size:14px;margin-top:4px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.badge.late{background:#fff1f1;color:#b4232a}
+.badge.re{background:var(--soft);color:var(--accent)}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 0}
+/* 상세 */
+#detail{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:20;display:none;padding:16px}
+#detail.show{display:flex;align-items:stretch;justify-content:center}
+#dBox{background:#fff;border-radius:16px;width:1200px;max-width:100%;display:flex;flex-direction:column;overflow:hidden}
+#dHead{padding:12px 16px;border-bottom:1px solid var(--line)}
+#dHead h2{margin:0;font-size:20px}
+#dBody{flex:1;overflow:auto;padding:14px 16px 24px}
+#dTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#dTabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#dImg{display:block;max-width:100%;max-height:62vh;margin:0 auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  header,#summary,#grid,#detail .noprint{display:none!important}
+  body{background:#fff}
+  #detail{position:static;background:none;padding:0;display:block!important}
+  #dBox{width:auto;border-radius:0}
+  #dBody{overflow:visible}
+  #dImg{max-height:120mm}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form id="loginForm">
+    <h1>🎬 부감도 제출함</h1>
+    <div class="hint">선생님용 확인 페이지예요. 관리자 비밀번호를 입력하세요.</div>
+    <input type="password" id="pw" placeholder="관리자 비밀번호" autocomplete="current-password">
+    <button class="primary" type="submit" id="loginBtn">들어가기</button>
+    <div id="loginErr"></div>
+  </form>
+</section>
+
+<section id="app">
+  <header>
+    <div class="row">
+      <span class="brand">🎬 부감도 제출함</span>
+      <select id="fAsg" title="과제"></select>
+      <select id="fCls" title="반"></select>
+      <input id="fQ" placeholder="🔍 이름·학번 검색" style="width:170px">
+      <select id="fSort" title="정렬"><option value="sid">학번순</option><option value="time">최근 제출순</option></select>
+      <span class="spacer"></span>
+      <button id="bReload" title="새로 제출된 것 불러오기">🔄 새로고침</button>
+      <a id="bSheet" target="_blank" rel="noopener"><button>📊 시트 열기</button></a>
+      <button id="bOut">로그아웃</button>
+    </div>
+  </header>
+  <div id="summary"></div>
+  <div id="grid"></div>
+</section>
+
+<section id="detail">
+  <div id="dBox">
+    <div id="dHead">
+      <div class="row">
+        <h2 id="dTitle"></h2>
+        <span class="spacer" style="flex:1"></span>
+        <span class="noprint row">
+          <select id="dVer" title="제출 버전"></select>
+          <button id="dDown" title="부감도 프로그램의 📁 불러오기로 열 수 있어요">💾 작품 파일</button>
+          <button id="dPrint">🖨 인쇄</button>
+          <button id="dPrev" title="이전 학생 (←)">◀</button>
+          <button id="dNext" title="다음 학생 (→)">▶</button>
+          <button id="dClose" title="닫기 (Esc)">✕</button>
+        </span>
+      </div>
+      <div id="dMeta" class="hint"></div>
+    </div>
+    <div id="dBody"></div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+const $ = q => document.querySelector(q);
+const API = String(window.SHOTPLAN_API || '').trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LENS = {wide:'넓게 · 광각 24mm', normal:'보통 · 표준 50mm', tele:'좁게 · 망원 85mm'};
+const FOV = {wide:74, normal:40, tele:24};
+function autoTargets(c, items){   // 부감도 프로그램과 같은 방식: 카메라 화각 안에 있는 인물
+  const fov = FOV[c.lens] || 40;
+  return items.filter(p => { if(p.type !== 'person') return false;
+    const dx = p.x-c.x, dy = p.y-c.y, d = Math.hypot(dx,dy); if(d < .1 || d > 15) return false;
+    let a = Math.atan2(dy,dx)*180/Math.PI - c.rot; a = ((a+540)%360) - 180; return Math.abs(a) <= fov/2; }).map(p => p.name).join(', ');
+}
+const moveLabel = c => c.move==='달리' ? `달리 ${c.dolly==='out'?'아웃':'인'} ${c.dollyDist || 1.5}m` : (c.move || '');
+const fmt = t => { if(!t) return ''; const d = new Date(t); return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+let PW = '', DATA = null, view = [], cur = -1, thumbCache = {}, detailCache = {};
+let toastT; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+async function api(body){
+  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({pw:PW}, body))});
+  const j = await r.json(); if(!j.ok) throw new Error(j.error || '오류가 생겼어요'); return j;
+}
+
+/* ---------- 로그인 ---------- */
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if(!/^https?:\/\//.test(API)){ $('#loginErr').textContent = 'config.js에 웹 앱 주소가 아직 없어요.'; return; }
+  PW = $('#pw').value; $('#loginBtn').disabled = true; $('#loginErr').textContent = '';
+  try{ await load(); try{ sessionStorage.setItem('sp-pw', PW); }catch(e){} $('#login').style.display = 'none'; $('#app').style.display = 'block'; }
+  catch(err){ $('#loginErr').textContent = err.message.includes('Failed to fetch') ? '서버에 연결하지 못했어요. 주소를 확인하세요.' : err.message; }
+  $('#loginBtn').disabled = false;
+};
+$('#bOut').onclick = () => { try{ sessionStorage.removeItem('sp-pw'); }catch(e){} location.reload(); };
+try{ const saved = sessionStorage.getItem('sp-pw'); if(saved){ $('#pw').value = saved; $('#loginForm').requestSubmit(); } }catch(e){}
+
+/* ---------- 불러오기 ---------- */
+async function load(){
+  DATA = await api({action:'list'});
+  $('#bSheet').href = DATA.sheetUrl;
+  const asgNames = [...new Set([...DATA.assignments.map(a => a.name), ...DATA.submissions.map(s => s.assignment)])];
+  const keepA = $('#fAsg').value, keepC = $('#fCls').value;
+  $('#fAsg').innerHTML = asgNames.map(n => `<option>${esc(n)}</option>`).join('') || '<option value="">(과제 없음)</option>';
+  if(asgNames.includes(keepA)) $('#fAsg').value = keepA;
+  else { const withSub = [...DATA.submissions].sort((a,b) => b.time - a.time)[0]; if(withSub) $('#fAsg').value = withSub.assignment; }
+  const classes = [...new Set([...DATA.submissions.map(s => s.cls), ...DATA.roster.map(r => clsOf(r.sid))])].sort();
+  $('#fCls').innerHTML = '<option value="">전체 반</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
+  if(classes.includes(keepC)) $('#fCls').value = keepC;
+  render();
+}
+const clsOf = sid => `${sid[0]}학년 ${Number(sid.slice(1,3))}반`;
+
+/* ---------- 목록 ---------- */
+function render(){
+  const asg = $('#fAsg').value, cls = $('#fCls').value, q = $('#fQ').value.trim(), sort = $('#fSort').value;
+  const all = DATA.submissions.filter(s => s.assignment === asg && (!cls || s.cls === cls));
+  const latest = {};
+  all.forEach(s => { const k = s.sid; if(!latest[k] || s.version > latest[k].version) latest[k] = s; });
+  view = Object.values(latest).map(s => Object.assign({}, s, {versions: all.filter(x => x.sid === s.sid).sort((a,b) => b.version - a.version)}))
+    .filter(s => !q || s.name.includes(q) || s.sid.includes(q))
+    .sort((a,b) => sort==='time' ? b.time - a.time : a.sid.localeCompare(b.sid));
+  const lateN = Object.values(latest).filter(s => s.late).length;
+  const roster = DATA.roster.filter(r => !cls || clsOf(r.sid) === cls);
+  const missing = roster.filter(r => !latest[r.sid]);
+  const a = DATA.assignments.find(x => x.name === asg);
+  $('#summary').innerHTML = `<span class="chip ok">제출 <b>${Object.keys(latest).length}</b>명${roster.length ? ` / 명단 ${roster.length}명` : ''}</span>`
+    + (lateN ? `<span class="chip warn">지각 ${lateN}명</span>` : '')
+    + (a ? `<span class="chip">${a.open ? '🟢 제출 받는 중' : '🔒 제출 닫힘'}${a.deadlineText ? ' · 마감 ' + esc(a.deadlineText) : ''}</span>` : '')
+    + (roster.length ? (missing.length ? `<div id="missing">미제출 ${missing.length}명: ${missing.map(r => esc(r.sid + ' ' + r.name)).join(', ')}</div>` : '<div style="color:#1b7a43">🎉 명단의 학생이 모두 제출했어요!</div>')
+      : '<div class="hint">💡 시트의 [명단] 탭에 학번·이름을 넣으면 미제출 학생도 보여 줘요.</div>');
+  $('#grid').innerHTML = view.length ? view.map((s, i) => `<div class="card" data-i="${i}">
+      <div class="th" data-thumb="${esc(s.thumb)}" ${thumbCache[s.thumb] ? `style="background-image:url('${thumbCache[s.thumb]}')"` : ''}>${thumbCache[s.thumb] ? '' : '⏳'}</div>
+      <div class="bd"><div class="nm">${esc(s.sid)} ${esc(s.name)}${s.late ? '<span class="badge late">지각</span>' : ''}${s.version > 1 ? `<span class="badge re">${s.version}차</span>` : ''}</div>
+        <div class="tt">🎬 ${esc(s.title || '(작품명 없음)')}</div>
+        <div class="mt">씬 ${s.scenes} · 컷 ${s.cuts} · ${fmt(s.time)}</div></div></div>`).join('')
+    : `<div class="empty">${asg ? '아직 제출한 학생이 없어요.' : '시트의 [과제] 탭에 과제를 먼저 만들어 주세요.'}</div>`;
+  loadThumbs();
+}
+let thumbBusy = false;
+async function loadThumbs(){
+  if(thumbBusy) return; thumbBusy = true;
+  try{
+    while(true){
+      const need = [...new Set(view.map(s => s.thumb).filter(id => id && !(id in thumbCache)))].slice(0, 10);
+      if(!need.length) break;
+      const r = await api({action:'thumbs', ids:need});
+      need.forEach(id => { thumbCache[id] = r.thumbs[id] || ''; });
+      document.querySelectorAll('.th[data-thumb]').forEach(el => { const u = thumbCache[el.dataset.thumb];
+        if(u !== undefined){ el.style.backgroundImage = u ? `url('${u}')` : ''; el.textContent = u ? '' : '미리보기 없음'; } });
+    }
+  }catch(e){ toast('미리보기를 일부 불러오지 못했어요'); }
+  thumbBusy = false;
+}
+['#fAsg','#fCls','#fSort'].forEach(q => $(q).onchange = render);
+$('#fQ').oninput = render;
+$('#bReload').onclick = async () => { $('#bReload').disabled = true; try{ await load(); toast('🔄 새로 불러왔어요'); }catch(e){ toast(e.message); } $('#bReload').disabled = false; };
+$('#grid').onclick = e => { const c = e.target.closest('.card'); if(c) openDetail(+c.dataset.i); };
+
+/* ---------- 상세 보기 ---------- */
+let D = null, dScene = 0;
+async function openDetail(i, row){
+  if(i < 0 || i >= view.length) return;
+  cur = i; const s = view[i]; const sub = row ? s.versions.find(v => v.row === row) : s;
+  $('#detail').classList.add('show');
+  $('#dTitle').textContent = `${s.sid} ${s.name}`;
+  $('#dMeta').innerHTML = `🎬 ${esc(sub.title || '(작품명 없음)')} · 씬 ${sub.scenes} · 컷 ${sub.cuts} · ${fmt(sub.time)} 제출${sub.late ? ' · <b style="color:#b4232a">지각</b>' : ''} · <a href="${esc(sub.folder)}" target="_blank" rel="noopener">드라이브 폴더</a>`;
+  $('#dVer').innerHTML = s.versions.map(v => `<option value="${v.row}" ${v.row===sub.row?'selected':''}>${v.version}차 제출 · ${fmt(v.time)}</option>`).join('');
+  $('#dPrev').disabled = i === 0; $('#dNext').disabled = i === view.length - 1;
+  $('#dBody').innerHTML = '<p class="hint" style="text-align:center;padding:60px 0">⏳ 불러오는 중이에요…</p>';
+  try{
+    if(!detailCache[sub.row]) detailCache[sub.row] = await api({action:'detail', row:sub.row});
+    if(cur !== i) return;
+    D = Object.assign({sub}, detailCache[sub.row]); dScene = 0; renderScene();
+  }catch(e){ $('#dBody').innerHTML = `<p style="color:#b4232a;text-align:center;padding:60px 0">${esc(e.message)}</p>`; }
+}
+function renderScene(){
+  const P = D.project, sc = P.scenes[dScene] || {}, img = D.images[dScene];
+  const items = sc.items || [], byId = id => items.find(x => x.id === id);
+  const rows = (sc.order || []).map((id, k) => { const c = byId(id); if(!c) return '';
+    return `<tr><td>${esc(sc.scene)}-${k+1}</td><td>카메라 ${c.num}</td><td>${esc(c.model)}</td><td>${esc(LENS[c.lens] || c.lens)}</td><td>${esc(c.size)}</td><td>${esc(c.angle)}</td><td>${esc(moveLabel(c))}</td><td>${esc(c.target || autoTargets(c, items) || '-')}</td><td>${esc(c.memo)}</td></tr>`; }).join('');
+  $('#dBody').innerHTML = `<div id="dTabs" class="noprint">${P.scenes.map((x, k) => `<button data-sc="${k}" class="${k===dScene?'on':''}">🎬 씬 ${esc(x.scene || k+1)}${x.place ? ' · ' + esc(x.place) : ''}</button>`).join('')}</div>
+    ${img && img.data ? `<img id="dImg" src="${img.data}" alt="씬 ${esc(sc.scene)} 부감도">` : '<p class="hint">이 씬의 그림이 없어요.</p>'}
+    <table><thead><tr><th>컷</th><th>카메라</th><th>기종</th><th>렌즈</th><th>샷 크기</th><th>앵글</th><th>무빙</th><th>촬영 대상</th><th>메모</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="9" class="hint">이 씬에는 카메라가 없어요.</td></tr>'}</tbody></table>`;
+}
+$('#dBody').onclick = e => { const b = e.target.closest('[data-sc]'); if(b){ dScene = +b.dataset.sc; renderScene(); } };
+$('#dVer').onchange = () => openDetail(cur, +$('#dVer').value);
+$('#dPrev').onclick = () => openDetail(cur - 1);
+$('#dNext').onclick = () => openDetail(cur + 1);
+$('#dClose').onclick = () => { $('#detail').classList.remove('show'); cur = -1; };
+$('#detail').onclick = e => { if(e.target.id === 'detail') $('#dClose').click(); };
+$('#dPrint').onclick = () => window.print();
+$('#dDown').onclick = () => { if(!D) return; const s = view[cur];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D.project, null, 1)], {type:'application/json'}));
+  a.download = `부감도_${s.sid}_${s.name}_${D.sub.version}차.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+document.addEventListener('keydown', e => {
+  if(!$('#detail').classList.contains('show') || e.target.tagName === 'SELECT') return;
+  if(e.key === 'ArrowLeft') $('#dPrev').click();
+  if(e.key === 'ArrowRight') $('#dNext').click();
+  if(e.key === 'Escape') $('#dClose').click();
+});
+</script>
+</body>
+</html>
