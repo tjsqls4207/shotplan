@@ -123,6 +123,47 @@ td.empty{text-align:center;color:var(--sub);padding:28px}
 #tourBox h4{margin:0 0 6px;font-size:18px}
 #tourBox .row{justify-content:flex-end;margin-top:12px}
 #printArea{display:none}
+#mFab,.mclose,#mScrim{display:none}
+#stage{-webkit-touch-callout:none}
+@media (pointer:coarse){button,select,input,textarea{touch-action:manipulation}}
+body.mob{height:100vh;height:100dvh}
+body.mob header{padding:6px 8px;gap:6px}
+body.mob header .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.mob header .row::-webkit-scrollbar{display:none}
+body.mob header .row>*{flex-shrink:0}
+body.mob .brand{font-size:16px}
+body.mob .sep{display:none}
+body.mob main{grid-template-columns:1fr}
+body.mob #palette{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.2);border-right:none}
+body.mob.m-pal #palette{transform:none}
+body.mob.m-pal #mScrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.3);z-index:39}
+body.mob #side{position:fixed;left:0;right:0;bottom:0;height:62vh;height:62dvh;z-index:40;border-left:none;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .2s;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+body.mob.m-side #side{transform:none}
+body.mob .foldbtn[data-fold]{display:none}
+body.mob .mclose{display:inline-flex;margin-left:auto}
+body.mob #side .foldbar{padding:8px 10px 0 14px}
+body.mob #mFab{display:flex;position:absolute;left:10px;right:10px;bottom:10px;z-index:6;gap:8px;justify-content:space-between;pointer-events:none}
+body.mob #mFab button{pointer-events:auto;box-shadow:0 3px 10px rgba(0,0,0,.18);font-weight:700;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+#mBtnSide.hot{background:var(--accent);border-color:var(--accent);color:#fff}
+body.mob #stageWrap{touch-action:none}
+body.mob #stage{margin:12px auto 70px}
+body.mob .pitem{touch-action:pan-y}
+body.mob footer{height:min(240px,34vh)}
+body.mob.foldB footer{height:auto}
+body.mob .shead{padding:6px 8px;gap:6px}
+body.mob #toast{bottom:auto;top:110px}
+body.mob #tourBox{width:min(340px,calc(100vw - 20px))}
+body.mob #banner{top:6px;font-size:14px}
+body.mob #subBox .two{grid-template-columns:1fr}
+@media (max-height:560px){
+  body.mob header{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  body.mob header::-webkit-scrollbar{display:none}
+  body.mob header .row{overflow:visible}
+  body.mob #saved{margin-left:0}
+  body.mob footer{height:30vh}
+  body.mob #side{height:86vh;height:86dvh}
+  body.mob #toast{top:64px}
+}
 #bSubmit{background:#12a594;border-color:#12a594;color:#fff;font-weight:700}
 #bSubmit:hover:not(:disabled){background:#0e8a7b}
 #subWrap{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1200;display:none;align-items:center;justify-content:center;padding:16px}
@@ -193,7 +234,7 @@ td.empty{text-align:center;color:var(--sub);padding:28px}
 
 <main>
   <aside id="palette">
-    <div class="foldbar"><span>🧰 도구 상자</span><button class="foldbtn" data-fold="L" title="도구 상자 접기/펼치기">◀</button></div>
+    <div class="foldbar"><span>🧰 도구 상자</span><button class="foldbtn" data-fold="L" title="도구 상자 접기/펼치기">◀</button><button class="mclose" title="닫기">✕</button></div>
     <h4>⭐ 촬영 요소</h4>
     <div class="pgrid g3">
       <button class="pitem" data-add="person"><span class="ic">🧍</span>인물</button>
@@ -230,9 +271,11 @@ td.empty{text-align:center;color:var(--sub);padding:28px}
   <section id="center">
     <div id="banner"></div>
     <div id="stageWrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="mFab"><button id="mBtnPal" class="primary">🧰 도구</button><button id="mBtnSide">⚙ 씬 설정</button></div>
   </section>
+  <div id="mScrim"></div>
 
-  <aside id="side"><div class="foldbar"><button class="foldbtn" data-fold="R" title="설정창 접기/펼치기">▶</button><span>⚙ 설정</span></div><div id="panel"></div></aside>
+  <aside id="side"><div class="foldbar"><button class="foldbtn" data-fold="R" title="설정창 접기/펼치기">▶</button><span>⚙ 설정</span><button class="mclose" title="닫기">✕ 닫기</button></div><div id="panel"></div></aside>
 </main>
 
 <footer id="shots">
@@ -1011,7 +1054,8 @@ $('#bDelScene').onclick = () => deleteScene();
 /* ================= 창 접기 / 펼치기 ================= */
 let fold = {L:false, R:false, B:false}; try{ fold = Object.assign(fold, JSON.parse(localStorage.getItem(KEY+'-fold')) || {}); }catch(e){}
 function applyFold(){
-  ['L','R','B'].forEach(k => document.body.classList.toggle('fold'+k, !!fold[k]));
+  const mobNow = document.body.classList.contains('mob');   // 휴대폰 화면에서는 좌우 접기 대신 서랍을 써요
+  ['L','R','B'].forEach(k => document.body.classList.toggle('fold'+k, !!fold[k] && !(mobNow && k !== 'B')));
   const bl = document.querySelector('[data-fold="L"]'), br = document.querySelector('[data-fold="R"]'), bb = $('#bFoldB');
   bl.textContent = fold.L ? '▶' : '◀'; bl.title = fold.L ? '도구 상자 펼치기' : '도구 상자 접기';
   br.textContent = fold.R ? '◀' : '▶'; br.title = fold.R ? '설정창 펼치기' : '설정창 접기';
@@ -1271,7 +1315,7 @@ const TOUR = [
 function tour(i = 0){
   const spot = $('#tourSpot'), box = $('#tourBox');
   if(i >= TOUR.length){ spot.style.display = box.style.display = 'none'; try{ localStorage.setItem(KEY+'-tour','1'); }catch(e){} return; }
-  const st = TOUR[i], r = $(st.el).getBoundingClientRect();
+  const st = TOUR[i], r = $(mobEl(st.el)).getBoundingClientRect();
   Object.assign(spot.style, {display:'block', left:r.left+4+'px', top:r.top+4+'px', width:r.width-8+'px', height:r.height-8+'px'});
   box.innerHTML = `<h4>${st.t} <span style="color:#9aa5b1;font-size:15px">(${i+1}/3)</span></h4><div>${st.d}</div><div class="row"><button data-t="skip">건너뛰기</button><button class="primary" data-t="next">${i===TOUR.length-1 ? '시작하기!' : '다음 ▶'}</button></div>`;
   box.style.display = 'block';
@@ -1442,6 +1486,72 @@ subWrap.addEventListener('click', e => {
 subBox.addEventListener('change', e => { if(e.target.id==='subAsg') subState.pick = e.target.value; });
 subBox.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ const b = subBox.querySelector('[data-s="send"]'); if(b && !b.disabled) sendSubmit(); } });
 document.addEventListener('keydown', e => { if(e.key==='Escape' && subWrap.classList.contains('show')){ e.stopImmediatePropagation(); closeSubmit(); } }, true);
+
+/* ================= 태블릿·휴대폰 화면 ================= */
+const MQ = window.matchMedia('(max-width: 900px), (max-height: 560px), (pointer: coarse) and (max-width: 1400px)');   // 휴대폰·태블릿
+let mob = false;
+function setMob(){
+  const was = mob; mob = MQ.matches;
+  document.body.classList.toggle('mob', mob);
+  if(!mob) document.body.classList.remove('m-pal', 'm-side');
+  applyFold(); updFab();
+  if(was !== mob) requestAnimationFrame(fit);
+}
+function mShow(cls){ const on = !document.body.classList.contains(cls); document.body.classList.remove('m-pal', 'm-side'); if(on) document.body.classList.add(cls); }
+function updFab(){
+  const b = $('#mBtnSide'); if(!b) return;
+  const o = sel.length === 1 ? byId(sel[0]) : null;
+  b.textContent = '⚙ ' + (mode ? '안내 보기' : o ? nameOf(o) + ' 설정' : sel.length > 1 ? sel.length + '개 선택됨' : '씬 설정');
+  b.classList.toggle('hot', !!o);
+}
+const _renderPanelPC = renderPanel;
+renderPanel = function(){ _renderPanelPC(); updFab(); };
+function mobEl(q){ return mob && q === '#palette' ? '#mBtnPal' : q; }
+$('#mBtnPal').onclick = () => mShow('m-pal');
+$('#mBtnSide').onclick = () => mShow('m-side');
+$('#mScrim').onclick = () => document.body.classList.remove('m-pal');
+document.querySelectorAll('.mclose').forEach(b => b.onclick = () => document.body.classList.remove('m-pal', 'm-side'));
+// 도구 상자에서 고르거나 끌기 시작하면 서랍을 닫아 작업판이 보이게
+$('#palette').addEventListener('pointermove', () => { if(mob && pd && pd.moved) document.body.classList.remove('m-pal'); });
+$('#palette').addEventListener('pointerup', e => { if(mob && e.target.closest('.pitem')) setTimeout(() => document.body.classList.remove('m-pal'), 0); });
+
+// 두 손가락으로 확대·축소·이동
+const SW = $('#stageWrap'), tp = new Map(); let pinch = null, firstDownAt = 0;
+function startPinch(){
+  clearTimeout(lpTimer);
+  if(drag && drag.moved){ PJ = JSON.parse(last); S = PJ.scenes[PJ.cur]; }   // 한 손가락으로 옮기던 것은 되돌림
+  if(mode && mode.type === 'path' && Date.now() - firstDownAt < 600){ const it = byId(mode.id); if(it && it.path.length) it.path.pop(); renderPanel(); }
+  drag = null;
+  const [a, b] = [...tp.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  pinch = {d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, ppm0: ppm, w: toWorldXY(mx, my)};
+  renderCanvas();
+}
+function movePinch(){
+  const [a, b] = [...tp.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  ppm = clamp(pinch.ppm0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0, 15, 300); applyZoom();
+  const r = svg.getBoundingClientRect();
+  SW.scrollLeft += r.left + pinch.w.x * ppm - mx;
+  SW.scrollTop += r.top + pinch.w.y * ppm - my;
+}
+SW.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'mouse' || playing) return;
+  tp.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(tp.size === 1) firstDownAt = Date.now();
+  if(tp.size === 2){ startPinch(); }
+  if(tp.size >= 2) e.stopPropagation();
+}, true);
+SW.addEventListener('pointermove', e => {
+  if(!tp.has(e.pointerId)) return;
+  tp.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pinch){ e.stopPropagation(); if(tp.size >= 2) movePinch(); }
+}, true);
+const tpEnd = e => { tp.delete(e.pointerId); if(pinch && tp.size === 0){ pinch = null; renderCanvas(); } };
+SW.addEventListener('pointerup', e => { const was = !!pinch; tpEnd(e); if(was) e.stopPropagation(); }, true);
+SW.addEventListener('pointercancel', tpEnd, true);
+
+MQ.addEventListener ? MQ.addEventListener('change', setMob) : MQ.addListener(setMob);
+window.addEventListener('orientationchange', () => setTimeout(fit, 300));
+setMob();
 
 /* ================= 시작 ================= */
 prevCrossed = crossedSet();

@@ -83,6 +83,8 @@ function doPost(e) {
       case 'list': checkPw_(body.pw); return out_(list_());
       case 'thumbs': checkPw_(body.pw); return out_(thumbs_(body.ids));
       case 'detail': checkPw_(body.pw); return out_(detail_(body.row));
+      case 'saveAsg': checkPw_(body.pw); return out_(saveAsg_(body));
+      case 'delAsg': checkPw_(body.pw); return out_(delAsg_(body));
       default: return out_({ ok: false, error: '알 수 없는 요청이에요.' });
     }
   } catch (err) {
@@ -184,6 +186,58 @@ function detail_(row) {
     try { return { scene: im.scene, data: blobUrl_(DriveApp.getFileById(im.id).getBlob()) }; } catch (e) { return { scene: im.scene, data: '' }; }
   });
   return { ok: true, project: project, images: images };
+}
+
+/* ---------- 과제 만들기·바꾸기·지우기 (관리자 페이지) ---------- */
+function saveAsg_(b) {
+  const name = String(b.name || '').trim();
+  if (!name || name.length > 40) return { ok: false, error: '과제명은 1~40자로 적어 주세요.' };
+  if (/[\\/:*?"<>|]/.test(name)) return { ok: false, error: '과제명에는 \\ / : * ? " < > | 기호를 쓸 수 없어요.' };
+  let deadline = '';
+  if (b.deadline) {
+    try { deadline = Utilities.parseDate(String(b.deadline), TZ, "yyyy-MM-dd'T'HH:mm"); }
+    catch (e) { return { ok: false, error: '마감일시를 확인해 주세요.' }; }
+  }
+  const sh = ss_().getSheetByName(SHEET_ASSIGN);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: '잠시 뒤 다시 시도해 주세요.' };
+  try {
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    const names = n ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).trim()) : [];
+    const idx = names.indexOf(name);
+    if (b.isNew && idx >= 0) return { ok: false, error: '같은 이름의 과제가 이미 있어요.' };
+    if (!b.isNew && idx < 0) return { ok: false, error: '과제를 찾을 수 없어요. 새로고침해 주세요.' };
+    let row;
+    if (idx >= 0) row = idx + 2;
+    else { const empty = names.indexOf(''); row = empty >= 0 ? empty + 2 : sh.getLastRow() + 1; }
+    sh.getRange(row, 1, 1, 2).setValues([[name, deadline]]);
+    sh.getRange(row, 2).setNumberFormat('yyyy-mm-dd hh:mm');
+    const cell = sh.getRange(row, 3);
+    cell.insertCheckboxes();
+    cell.setValue(b.open !== false);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, assignments: assignments_(true) };
+}
+
+function delAsg_(b) {
+  const name = String(b.name || '').trim();
+  const s = ss_().getSheetByName(SHEET_SUB);
+  const used = s.getLastRow() > 1 && s.getRange(2, C.asg + 1, s.getLastRow() - 1, 1).getValues().some(r => r[0] === name);
+  if (used) return { ok: false, error: '제출물이 있는 과제는 지울 수 없어요. 대신 "제출 받기"를 끄세요.' };
+  const sh = ss_().getSheetByName(SHEET_ASSIGN);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: '잠시 뒤 다시 시도해 주세요.' };
+  try {
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    const idx = n ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).trim()).indexOf(name) : -1;
+    if (idx < 0) return { ok: false, error: '과제를 찾을 수 없어요.' };
+    sh.deleteRow(idx + 2);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, assignments: assignments_(true) };
 }
 
 /* ---------- 도우미 함수 ---------- */

@@ -63,7 +63,21 @@ header .spacer{flex:1}
 table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
-#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+/* 과제 관리 */
+#asgModal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:30;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+#asgModal.show{display:flex}
+#asgBox{background:#fff;border-radius:16px;width:760px;max-width:100%;padding:18px 20px 22px}
+#asgBox h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:8px}
+#asgBox h2 .spacer{flex:1}
+.anew{background:#f6f8fb;border-radius:12px;padding:12px;margin-bottom:14px}
+.anew .row input[type=text]{flex:1;min-width:180px}
+.anew b{display:block;margin-bottom:8px}
+#asgTable td{vertical-align:middle}
+#asgTable input[type=datetime-local]{min-height:38px}
+.switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.switch input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.asgerr{color:#b4232a;font-weight:700;min-height:22px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.show{opacity:1}
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -97,6 +111,7 @@ th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
       <input id="fQ" placeholder="🔍 이름·학번 검색" style="width:170px">
       <select id="fSort" title="정렬"><option value="sid">학번순</option><option value="time">최근 제출순</option></select>
       <span class="spacer"></span>
+      <button id="bAsg" class="primary" title="과제를 새로 만들거나 마감·제출 받기를 바꿔요">📋 과제 관리</button>
       <button id="bReload" title="새로 제출된 것 불러오기">🔄 새로고침</button>
       <a id="bSheet" target="_blank" rel="noopener"><button>📊 시트 열기</button></a>
       <button id="bOut">로그아웃</button>
@@ -124,6 +139,24 @@ th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
       <div id="dMeta" class="hint"></div>
     </div>
     <div id="dBody"></div>
+  </div>
+</section>
+
+<section id="asgModal">
+  <div id="asgBox">
+    <h2>📋 과제 관리 <span class="spacer"></span><button id="asgClose" title="닫기 (Esc)">✕</button></h2>
+    <div class="anew">
+      <b>＋ 새 과제 만들기</b>
+      <div class="row">
+        <input type="text" id="nName" maxlength="40" placeholder="과제명 (예: 2차 부감도 과제)">
+        <input type="datetime-local" id="nDeadline" title="마감일시 (비워 두면 마감 없음)">
+        <button class="primary" id="nCreate">만들기</button>
+      </div>
+      <div class="asgerr" id="nErr"></div>
+      <div class="hint">마감일시는 비워 둬도 돼요. 만들면 바로 학생 화면의 과제 목록에 나타나요.</div>
+    </div>
+    <div style="overflow-x:auto"><table id="asgTable" style="min-width:560px"><thead><tr><th>과제명</th><th>마감일시</th><th>제출 받기</th><th>제출</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="hint" style="margin-bottom:0">• <b>제출 받기</b>를 끄면 학생 화면에서 그 과제가 사라져요.<br>• 마감이 지나도 제출 받기가 켜져 있으면 <b>지각</b>으로 받아요.<br>• 과제명은 제출물과 연결되어 있어 바꿀 수 없어요. 제출물이 없는 과제만 지울 수 있어요.</p>
   </div>
 </section>
 
@@ -203,7 +236,7 @@ function render(){
       <div class="bd"><div class="nm">${esc(s.sid)} ${esc(s.name)}${s.late ? '<span class="badge late">지각</span>' : ''}${s.version > 1 ? `<span class="badge re">${s.version}차</span>` : ''}</div>
         <div class="tt">🎬 ${esc(s.title || '(작품명 없음)')}</div>
         <div class="mt">씬 ${s.scenes} · 컷 ${s.cuts} · ${fmt(s.time)}</div></div></div>`).join('')
-    : `<div class="empty">${asg ? '아직 제출한 학생이 없어요.' : '시트의 [과제] 탭에 과제를 먼저 만들어 주세요.'}</div>`;
+    : `<div class="empty">${asg ? '아직 제출한 학생이 없어요.' : '📋 과제 관리에서 과제를 먼저 만들어 주세요.'}</div>`;
   loadThumbs();
 }
 let thumbBusy = false;
@@ -263,7 +296,55 @@ $('#dPrint').onclick = () => window.print();
 $('#dDown').onclick = () => { if(!D) return; const s = view[cur];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D.project, null, 1)], {type:'application/json'}));
   a.download = `부감도_${s.sid}_${s.name}_${D.sub.version}차.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+/* ---------- 과제 관리 ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const toLocalInput = ms => { if(!ms) return ''; const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+function renderAsg(){
+  const cnt = {}; DATA.submissions.forEach(s => { (cnt[s.assignment] = cnt[s.assignment] || new Set()).add(s.sid); });
+  $('#asgTable tbody').innerHTML = DATA.assignments.length ? DATA.assignments.map((a, i) => { const n = cnt[a.name] ? cnt[a.name].size : 0;
+    return `<tr data-i="${i}"><td><b>${esc(a.name)}</b>${a.past ? ' <span class="badge late">마감 지남</span>' : ''}</td>
+      <td><input type="datetime-local" data-k="deadline" value="${toLocalInput(a.deadline)}"></td>
+      <td><label class="switch"><input type="checkbox" data-k="open" ${a.open ? 'checked' : ''}> ${a.open ? '받는 중' : '닫힘'}</label></td>
+      <td>${n}명</td>
+      <td>${n ? '' : '<button data-del title="이 과제 지우기">🗑</button>'}</td></tr>`; }).join('')
+    : '<tr><td colspan="5" class="hint" style="text-align:center;padding:20px">아직 과제가 없어요. 위에서 새로 만들어 보세요.</td></tr>';
+}
+function openAsg(){ renderAsg(); $('#nErr').textContent = ''; $('#asgModal').classList.add('show'); setTimeout(() => $('#nName').focus(), 0); }
+function closeAsg(){ $('#asgModal').classList.remove('show'); }
+async function saveAsg(body, okMsg){
+  const r = await api(Object.assign({action:'saveAsg'}, body));
+  DATA.assignments = r.assignments; renderAsg(); await load(); toast(okMsg);
+}
+$('#bAsg').onclick = openAsg;
+$('#asgClose').onclick = closeAsg;
+$('#asgModal').onclick = e => { if(e.target.id === 'asgModal') closeAsg(); };
+$('#nCreate').onclick = async () => {
+  const name = $('#nName').value.trim(), btn = $('#nCreate');
+  if(!name){ $('#nErr').textContent = '과제명을 적어 주세요.'; $('#nName').focus(); return; }
+  btn.disabled = true; $('#nErr').textContent = '';
+  try{ await saveAsg({name, deadline: $('#nDeadline').value, open:true, isNew:true}, `✅ "${name}" 과제를 만들었어요`);
+    $('#nName').value = ''; $('#nDeadline').value = ''; $('#fAsg').value = name; render(); }
+  catch(e){ $('#nErr').textContent = e.message; }
+  btn.disabled = false;
+};
+$('#nName').addEventListener('keydown', e => { if(e.key === 'Enter') $('#nCreate').click(); });
+$('#asgTable').addEventListener('change', async e => {
+  const tr = e.target.closest('tr[data-i]'); if(!tr) return; const a = DATA.assignments[+tr.dataset.i];
+  const dl = tr.querySelector('[data-k=deadline]').value, open = tr.querySelector('[data-k=open]').checked;
+  tr.querySelectorAll('input').forEach(x => x.disabled = true);
+  try{ await saveAsg({name:a.name, deadline:dl, open}, `💾 "${a.name}" 저장했어요`); }
+  catch(err){ toast('⚠ ' + err.message); renderAsg(); }
+});
+$('#asgTable').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if(!b) return; const a = DATA.assignments[+b.closest('tr').dataset.i];
+  if(!confirm(`"${a.name}" 과제를 지울까요?`)) return;
+  b.disabled = true;
+  try{ const r = await api({action:'delAsg', name:a.name}); DATA.assignments = r.assignments; renderAsg(); await load(); toast('🗑 지웠어요'); }
+  catch(err){ toast('⚠ ' + err.message); b.disabled = false; }
+});
+
 document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('#asgModal').classList.contains('show')){ closeAsg(); return; }
   if(!$('#detail').classList.contains('show') || e.target.tagName === 'SELECT') return;
   if(e.key === 'ArrowLeft') $('#dPrev').click();
   if(e.key === 'ArrowRight') $('#dNext').click();
