@@ -85,6 +85,7 @@ function doPost(e) {
       case 'detail': checkPw_(body.pw); return out_(detail_(body.row));
       case 'saveAsg': checkPw_(body.pw); return out_(saveAsg_(body));
       case 'delAsg': checkPw_(body.pw); return out_(delAsg_(body));
+      case 'renameAsg': checkPw_(body.pw); return out_(renameAsg_(body));
       default: return out_({ ok: false, error: '알 수 없는 요청이에요.' });
     }
   } catch (err) {
@@ -215,6 +216,33 @@ function saveAsg_(b) {
     const cell = sh.getRange(row, 3);
     cell.insertCheckboxes();
     cell.setValue(b.open !== false);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, assignments: assignments_(true) };
+}
+
+function renameAsg_(b) {
+  const from = String(b.name || '').trim(), to = String(b.newName || '').trim();
+  if (!to || to.length > 40) return { ok: false, error: '과제명은 1~40자로 적어 주세요.' };
+  if (/[\\/:*?"<>|]/.test(to)) return { ok: false, error: '과제명에는 \\ / : * ? " < > | 기호를 쓸 수 없어요.' };
+  if (from === to) return { ok: true, assignments: assignments_(true) };
+  const sh = ss_().getSheetByName(SHEET_ASSIGN), s = ss_().getSheetByName(SHEET_SUB);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: '잠시 뒤 다시 시도해 주세요.' };
+  try {
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    const names = n ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).trim()) : [];
+    const idx = names.indexOf(from);
+    if (idx < 0) return { ok: false, error: '과제를 찾을 수 없어요. 새로고침해 주세요.' };
+    if (names.indexOf(to) >= 0) return { ok: false, error: '같은 이름의 과제가 이미 있어요.' };
+    sh.getRange(idx + 2, 1).setValue(to);
+    if (s.getLastRow() > 1) {   // 제출물 기록도 새 이름으로
+      const col = s.getRange(2, C.asg + 1, s.getLastRow() - 1, 1);
+      col.setValues(col.getValues().map(r => [r[0] === from ? to : r[0]]));
+    }
+    const it = rootFolder_().getFoldersByName(safe_(from));   // 드라이브 폴더 이름도
+    if (it.hasNext()) it.next().setName(safe_(to));
   } finally {
     lock.releaseLock();
   }

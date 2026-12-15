@@ -76,6 +76,9 @@ th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
 #asgTable input[type=datetime-local]{min-height:38px}
 .switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
 .switch input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.ren{min-height:32px;min-width:32px;padding:0 6px;font-size:14px;vertical-align:middle}
+.nmcell .row{flex-wrap:nowrap}
+.nmcell input{min-width:0;flex:1}
 .asgerr{color:#b4232a;font-weight:700;min-height:22px;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.show{opacity:1}
@@ -156,7 +159,7 @@ th{background:#f6f8fb;color:var(--sub);white-space:nowrap}
       <div class="hint">마감일시는 비워 둬도 돼요. 만들면 바로 학생 화면의 과제 목록에 나타나요.</div>
     </div>
     <div style="overflow-x:auto"><table id="asgTable" style="min-width:560px"><thead><tr><th>과제명</th><th>마감일시</th><th>제출 받기</th><th>제출</th><th></th></tr></thead><tbody></tbody></table></div>
-    <p class="hint" style="margin-bottom:0">• <b>제출 받기</b>를 끄면 학생 화면에서 그 과제가 사라져요.<br>• 마감이 지나도 제출 받기가 켜져 있으면 <b>지각</b>으로 받아요.<br>• 과제명은 제출물과 연결되어 있어 바꿀 수 없어요. 제출물이 없는 과제만 지울 수 있어요.</p>
+    <p class="hint" style="margin-bottom:0">• <b>제출 받기</b>를 끄면 학생 화면에서 그 과제가 사라져요.<br>• 마감이 지나도 제출 받기가 켜져 있으면 <b>지각</b>으로 받아요.<br>• ✏️로 과제명을 바꾸면 이미 낸 제출물과 드라이브 폴더 이름도 함께 바뀌어요.<br>• 제출물이 없는 과제만 지울 수 있어요.</p>
   </div>
 </section>
 
@@ -302,7 +305,7 @@ const toLocalInput = ms => { if(!ms) return ''; const d = new Date(ms); return `
 function renderAsg(){
   const cnt = {}; DATA.submissions.forEach(s => { (cnt[s.assignment] = cnt[s.assignment] || new Set()).add(s.sid); });
   $('#asgTable tbody').innerHTML = DATA.assignments.length ? DATA.assignments.map((a, i) => { const n = cnt[a.name] ? cnt[a.name].size : 0;
-    return `<tr data-i="${i}"><td><b>${esc(a.name)}</b>${a.past ? ' <span class="badge late">마감 지남</span>' : ''}</td>
+    return `<tr data-i="${i}"><td class="nmcell"><b>${esc(a.name)}</b> <button class="ren" data-ren title="과제명 바꾸기">✏️</button>${a.past ? ' <span class="badge late">마감 지남</span>' : ''}</td>
       <td><input type="datetime-local" data-k="deadline" value="${toLocalInput(a.deadline)}"></td>
       <td><label class="switch"><input type="checkbox" data-k="open" ${a.open ? 'checked' : ''}> ${a.open ? '받는 중' : '닫힘'}</label></td>
       <td>${n}명</td>
@@ -336,6 +339,22 @@ $('#asgTable').addEventListener('change', async e => {
   catch(err){ toast('⚠ ' + err.message); renderAsg(); }
 });
 $('#asgTable').addEventListener('click', async e => {
+  const rn = e.target.closest('[data-ren]');
+  if(rn){ const td = rn.closest('td'), a = DATA.assignments[+rn.closest('tr').dataset.i];
+    td.innerHTML = `<div class="row"><input type="text" maxlength="40" value="${esc(a.name)}" data-newname><button class="primary" data-rensave>저장</button><button data-rencancel>취소</button></div>`;
+    const inp = td.querySelector('input'); inp.focus(); inp.select();
+    inp.addEventListener('keydown', ev => { if(ev.key === 'Enter') td.querySelector('[data-rensave]').click(); if(ev.key === 'Escape'){ ev.stopPropagation(); renderAsg(); } });
+    return; }
+  if(e.target.closest('[data-rencancel]')){ renderAsg(); return; }
+  const rs = e.target.closest('[data-rensave]');
+  if(rs){ const a = DATA.assignments[+rs.closest('tr').dataset.i], to = rs.closest('td').querySelector('input').value.trim();
+    if(!to || to === a.name){ renderAsg(); return; }
+    rs.disabled = true;
+    try{ const wasSel = $('#fAsg').value === a.name;
+      const r = await api({action:'renameAsg', name:a.name, newName:to}); DATA.assignments = r.assignments;
+      await load(); if(wasSel){ $('#fAsg').value = to; render(); } renderAsg(); toast(`✏️ "${to}"(으)로 바꿨어요`); }
+    catch(err){ toast('⚠ ' + err.message); rs.disabled = false; }
+    return; }
   const b = e.target.closest('[data-del]'); if(!b) return; const a = DATA.assignments[+b.closest('tr').dataset.i];
   if(!confirm(`"${a.name}" 과제를 지울까요?`)) return;
   b.disabled = true;
